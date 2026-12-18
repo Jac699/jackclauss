@@ -10,6 +10,7 @@
      Anything you leave out simply isn't shown.
      Add `scale: 0.5` to show an image at half size inside its usual space.
   5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
+  6. `{ row: ["/a.jpg", "/b.jpg"] }` puts images side by side on desktop (scrolling pages).
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
 */
@@ -32,8 +33,11 @@ export type Gallery = {
     text?: string[]; // paragraphs
     request?: boolean; // adds "Screening link available on request" + email
   };
-  images: (string | Artwork | Section)[];
+  images: (string | Artwork | Section | Row)[];
 };
+
+// Images shown side by side on desktop (stacked on phones).
+export type Row = { row: (string | Artwork)[] };
 
 // A short line shown above the images that follow it (e.g. "Installation, 2026").
 export type Section = { section: string };
@@ -66,8 +70,7 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/still-12.jpg",
       "/work/donut-of-the-heart/still-13.jpg",
       "/work/donut-of-the-heart/still-14.jpg",
-      "/work/donut-of-the-heart/still-15.jpg",
-      "/work/donut-of-the-heart/still-16.jpg",
+      { row: ["/work/donut-of-the-heart/still-15.jpg", "/work/donut-of-the-heart/still-16.jpg"] },
       "/work/donut-of-the-heart/still-17.jpg",
       "/work/donut-of-the-heart/still-18.jpg",
       "/work/donut-of-the-heart/still-19.jpg",
@@ -170,6 +173,10 @@ export function toArtwork(item: string | Artwork): Artwork {
   return typeof item === "string" ? { src: item } : item;
 }
 
-export function isSection(item: string | Artwork | Section): item is Section {
+export function isSection(item: string | Artwork | Section | Row): item is Section {
   return typeof item === "object" && "section" in item;
+}
+
+export function isRow(item: string | Artwork | Section | Row): item is Row {
+  return typeof item === "object" && "row" in item;
 }

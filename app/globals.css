@@ -282,6 +282,18 @@ a {
   color: var(--muted);
 }
 
+/* Side-by-side images on desktop; widths follow each image's shape so heights match */
+.stackRow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.stackRow > .stackItem {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+}
+
 .stackCaption {
   margin-top: 8px;
   color: var(--muted);
@@ -378,6 +390,11 @@ a {
 
   .hero {
     height: min(var(--max-w), var(--max-h));
+  }
+
+  .stackRow {
+    flex-direction: column;
+    gap: 40px;
   }
 
   .stackAlways {

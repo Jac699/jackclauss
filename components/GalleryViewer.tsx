@@ -14,6 +14,7 @@ export type Slide = {
   scale?: number;
   section?: string; // line shown above this image (start of a group)
   group?: string; // the group this image belongs to
+  row?: number; // images sharing a row number sit side by side on desktop
 };
 
 type Props = {
@@ -98,33 +99,60 @@ function PhoneStack({ label, note, intro, scroll, slides }: Props) {
     <section className={`stack${scroll ? " stackAlways" : ""}`} aria-label={label}>
       {intro && <Intro label={label} intro={intro} />}
       {note && <p className="stackNote">{note}</p>}
-      {slides.map((s, i) => {
-        return (
-          <figure key={s.src} className={`stackItem${s.section ? " hasSection" : ""}`}>
-            {s.section && <p className="stackSection">{s.section}</p>}
-            <div className="stackFrame" style={frameStyle(s)}>
-              <Image
-                src={s.src}
-                alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
-                width={s.width}
-                height={s.height}
-                sizes={SIZES}
-                quality={QUALITY}
-                loading="lazy"
-                fetchPriority={i === 0 ? "high" : undefined}
-                className="stackImg"
-                draggable={false}
-              />
-            </div>
-            {hasCaption(s) && (
-              <figcaption className="stackCaption">
-                <Caption s={s} />
-              </figcaption>
-            )}
-          </figure>
-        );
-      })}
+      {groupRows(slides).map((group) =>
+        group.length === 1 ? (
+          <StackItem key={group[0].src} s={group[0]} label={label} total={slides.length} slides={slides} />
+        ) : (
+          <div key={group[0].src} className="stackRow">
+            {group.map((s) => (
+              <StackItem key={s.src} s={s} label={label} total={slides.length} slides={slides} />
+            ))}
+          </div>
+        ),
+      )}
     </section>
+  );
+}
+
+// Consecutive slides with the same row number become one group.
+function groupRows(slides: Slide[]): Slide[][] {
+  const out: Slide[][] = [];
+  for (const s of slides) {
+    const last = out[out.length - 1];
+    if (s.row !== undefined && last && last[0].row === s.row) last.push(s);
+    else out.push([s]);
+  }
+  return out;
+}
+
+function StackItem({ s, label, total, slides }: { s: Slide; label: string; total: number; slides: Slide[] }) {
+  const i = slides.indexOf(s);
+  return (
+    <figure
+      className={`stackItem${s.section ? " hasSection" : ""}`}
+      style={{ "--ratio": s.width / s.height } as CSSProperties}
+    >
+      {s.section && <p className="stackSection">{s.section}</p>}
+      <div className="stackFrame" style={frameStyle(s)}>
+        <Image
+          src={s.src}
+          alt={s.title || `${label}, image ${i + 1} of ${total}`}
+          width={s.width}
+          height={s.height}
+          sizes={SIZES}
+          quality={QUALITY}
+          loading="lazy"
+          fetchPriority={i === 0 ? "high" : undefined}
+          className="stackImg"
+          draggable={false}
+        />
+      </div>
+      {hasCaption(s) && (
+        <figcaption className="stackCaption">
+          <Caption s={s} />
+        </figcaption>
+      )}
+    </figure>
   );
 }
 

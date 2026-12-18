@@ -2,7 +2,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { imageSizeFromFile } from "image-size/fromFile";
-import { galleries, getGallery, isSection, toArtwork, type Artwork } from "@/lib/galleries";
+import { galleries, getGallery, isRow, isSection, toArtwork, type Artwork } from "@/lib/galleries";
 import GalleryViewer, { type Slide } from "@/components/GalleryViewer";
 
 type Params = Promise<{ slug: string }>;
@@ -28,25 +28,34 @@ export default async function WorkPage({ params }: { params: Params }) {
   // A { section } entry labels the images that follow it.
   let group: string | undefined;
   let pending: string | undefined;
-  const items: { art: Artwork; section?: string; group?: string }[] = [];
+  const items: { art: Artwork; section?: string; group?: string; row?: number }[] = [];
+  let rows = 0;
   for (const item of gallery.images) {
     if (isSection(item)) {
       group = pending = item.section;
       continue;
     }
-    items.push({ art: toArtwork(item), section: pending, group });
+    if (isRow(item)) {
+      rows += 1;
+      item.row.forEach((r, i) =>
+        items.push({ art: toArtwork(r), section: i === 0 ? pending : undefined, group, row: rows }),
+      );
+    } else {
+      items.push({ art: toArtwork(item), section: pending, group });
+    }
     pending = undefined;
   }
 
   // Read each image's pixel size at build time so the layout never jumps.
   const slides: Slide[] = await Promise.all(
-    items.map(async ({ art, section, group }) => {
+    items.map(async ({ art, section, group, row }) => {
       const size = await imageSizeFromFile(path.join(process.cwd(), "public", art.src));
       const rotated = size.orientation !== undefined && size.orientation >= 5;
       return {
         ...art,
         section,
         group,
+        row,
         width: rotated ? size.height : size.width,
         height: rotated ? size.width : size.height,
       };
