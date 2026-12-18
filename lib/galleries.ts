@@ -80,7 +80,7 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/still-23.jpg",
       {
         section:
-          "Installation, Rue André Antoine, Montmartre, Paris, 2026. Fiber prints shown with props and materials from the film.",
+          "Installation, Rue Antoine, Montmartre, Paris, 2026. Fiber prints shown with props and materials from the film.",
       },
       "/work/donut-of-the-heart/install-01.jpg",
       "/work/donut-of-the-heart/install-02.jpg",
