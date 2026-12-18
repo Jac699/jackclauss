@@ -159,12 +159,20 @@ a {
   pointer-events: none;
 }
 
-/* Left half = previous, right half = next */
-.hotzone {
+/* Click zones over the whole image area (Matthew Genitempo style):
+   left 40% ← previous, middle 20% ↑ all images, right 40% → next */
+.deskViewer {
+  position: relative;
+}
+
+.zones {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
+  inset: 0;
+  display: flex;
+  z-index: 2;
+}
+
+.zone {
   margin: 0;
   padding: 0;
   border: 0;
@@ -174,22 +182,58 @@ a {
   -webkit-appearance: none;
   -webkit-tap-highlight-color: transparent;
   outline: none;
-  z-index: 2;
 }
 
-.hotzone:focus-visible {
+.zone:focus-visible {
   outline: 1px dotted var(--muted);
   outline-offset: -1px;
 }
 
-.hotzone.left {
-  left: 0;
-  cursor: url("/cursor-left.svg") 4 9, w-resize;
+.zoneLeft {
+  flex: 2;
+  cursor: w-resize;
 }
 
-.hotzone.right {
-  right: 0;
-  cursor: url("/cursor-right.svg") 14 9, e-resize;
+.zoneUp {
+  flex: 1;
+  cursor: n-resize;
+}
+
+.zoneRight {
+  flex: 2;
+  cursor: e-resize;
+}
+
+/* All images at once: three columns of evenly cropped tiles */
+.gridView {
+  align-items: flex-start;
+}
+
+.thumbGrid {
+  width: min(1150px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f2f2f2;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.thumbImg {
+  object-fit: cover;
+  transition: opacity 150ms ease;
+}
+
+.thumb:hover .thumbImg {
+  opacity: 0.85;
 }
 
 /* Caption + counter hang just below the image without moving it */

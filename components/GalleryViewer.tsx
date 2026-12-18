@@ -156,30 +156,55 @@ function StackItem({ s, label, total, slides }: { s: Slide; label: string; total
   );
 }
 
+const GRID_SIZES = "(max-width: 1100px) 33vw, 380px";
+
+/*
+  Desktop, like Matthew Genitempo's site: the image area is split into three zones.
+  Left 40% = previous (← cursor), middle 20% = all images as a grid (↑ cursor),
+  right 40% = next (→ cursor). Arrow keys work too; Escape or ↓ leaves the grid.
+*/
 function DesktopViewer({ label, note, slides }: Props) {
   const [index, setIndex] = useState(0);
+  const [grid, setGrid] = useState(false);
   const total = slides.length;
   const slide = slides[index];
   const canNav = total > 1;
 
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
+  const openGrid = useCallback(() => {
+    setGrid(true);
+    window.scrollTo(0, 0);
+  }, []);
+  const pick = (i: number) => {
+    setIndex(i);
+    setGrid(false);
+    window.scrollTo(0, 0);
+  };
 
-  // Arrow keys
+  // Keys
   useEffect(() => {
     if (!canNav) return;
     const onKey = (e: KeyboardEvent) => {
       if (!window.matchMedia(DESKTOP).matches) return;
+      if (grid) {
+        if (e.key === "Escape" || e.key === "ArrowDown") setGrid(false);
+        return;
+      }
       if (e.key === "ArrowLeft") prev();
       if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        openGrid();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [canNav, prev, next]);
+  }, [canNav, grid, prev, next, openGrid]);
 
   // Quietly load the images on either side so the next click is instant (desktop only).
   useEffect(() => {
-    if (!canNav || !window.matchMedia(DESKTOP).matches) return;
+    if (!canNav || grid || !window.matchMedia(DESKTOP).matches) return;
     for (const i of [(index + 1) % total, (index - 1 + total) % total]) {
       const s = slides[i];
       const { props } = getImageProps({
@@ -195,7 +220,7 @@ function DesktopViewer({ label, note, slides }: Props) {
       if (props.srcSet) img.srcset = props.srcSet;
       img.src = props.src;
     }
-  }, [index, total, slides, canNav]);
+  }, [index, total, slides, canNav, grid]);
 
   // Swipe left/right (tablets). A swipe swallows the tap that follows it.
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -234,16 +259,44 @@ function DesktopViewer({ label, note, slides }: Props) {
 
   if (!slide) return null;
 
+  if (grid) {
+    return (
+      <section className="viewer deskViewer gridView" aria-label={`${label}, all images`}>
+        <div className="thumbGrid">
+          {slides.map((s, i) => (
+            <button
+              key={s.src}
+              type="button"
+              className="thumb"
+              aria-label={`Show image ${i + 1} of ${total}`}
+              onClick={() => pick(i)}
+            >
+              <Image
+                src={s.src}
+                alt=""
+                fill
+                sizes={GRID_SIZES}
+                quality={QUALITY}
+                className="thumbImg"
+                draggable={false}
+              />
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
   const alt = slide.title || `${label}, image ${index + 1} of ${total}`;
 
   return (
-    <section className="viewer deskViewer" aria-label={label}>
-      <figure
-        className="slide"
-        style={frameStyle(slide)}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-      >
+    <section
+      className="viewer deskViewer"
+      aria-label={label}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      <figure className="slide" style={frameStyle(slide)}>
         <Image
           key={slide.src}
           src={slide.src}
@@ -258,13 +311,6 @@ function DesktopViewer({ label, note, slides }: Props) {
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
         />
-
-        {canNav && (
-          <>
-            <button type="button" className="hotzone left" aria-label="Previous image" onClick={tap(prev)} />
-            <button type="button" className="hotzone right" aria-label="Next image" onClick={tap(next)} />
-          </>
-        )}
 
         <figcaption className="caption" aria-live="polite">
           <span className="captionText">
@@ -283,6 +329,14 @@ function DesktopViewer({ label, note, slides }: Props) {
           )}
         </figcaption>
       </figure>
+
+      {canNav && (
+        <div className="zones">
+          <button type="button" className="zone zoneLeft" aria-label="Previous image" onClick={tap(prev)} />
+          <button type="button" className="zone zoneUp" aria-label="Show all images" onClick={tap(openGrid)} />
+          <button type="button" className="zone zoneRight" aria-label="Next image" onClick={tap(next)} />
+        </div>
+      )}
     </section>
   );
 }
