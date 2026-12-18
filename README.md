@@ -17,7 +17,9 @@ The desktop sidebar and the phone menu both read from that one list, so a new ga
 - `app/page.tsx`: home page image (`public/home.jpeg`)
 - `app/contact/page.tsx`: contact text
 - `app/globals.css`: all styling (desktop first, phone rules under `@media (max-width: 720px)`)
-- `components/GalleryViewer.tsx`: the image viewer (click/tap halves, swipe, arrow keys, counter)
+- `components/GalleryViewer.tsx`: the image viewer (desktop: click halves, arrow keys, counter; phone: one long scroll)
+- `components/MobileHeader.tsx`: phone header and the grey drop-down menu
+- `app/fonts/`: Zen Old Mincho, the site's typeface (SIL Open Font License)
 
 ## Running it locally
 

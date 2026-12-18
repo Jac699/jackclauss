@@ -5,14 +5,13 @@
    ========================================================= */
 
 :root {
-  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
-    sans-serif;
+  --font: var(--font-zen), "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
   --fs: 13px;
   --lh: 1.35;
   --ink: #111;
   --muted: #8a8a8a;
   --accent: #d00;
-  --menu-bg: #555;
+  --menu-bg: #454545;
 
   --vh: 100vh;
   --sidebar-w: 220px;
@@ -35,9 +34,10 @@
   box-sizing: border-box;
 }
 
+/* min-height, not height: a fixed-height body would stop the phone header from sticking */
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -366,98 +366,68 @@ a {
     align-items: center;
     justify-content: space-between;
     background: #fff;
-    color: var(--ink);
-    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  .mobileHeader.isOpen .mobileBar {
-    background: var(--menu-bg);
-    color: #fff;
+  .mobileBrand {
+    letter-spacing: 0.15em;
   }
 
-  /* 44px tap target, three thin lines that turn into an X */
-  .burger {
-    width: 44px;
-    height: 44px;
-    margin-right: -11px;
-    padding: 0;
+  .menuToggle {
+    margin: 0 -10px 0 0;
+    padding: 10px;
     border: 0;
     background: transparent;
-    color: inherit;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
+    color: var(--menu-bg);
+    font: inherit;
+    font-size: 15px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .burgerLine {
-    display: block;
-    width: 22px;
-    height: 1.5px;
-    background: currentColor;
-    transition: transform 200ms ease, opacity 200ms ease;
-  }
-
-  .isOpen .burgerLine:nth-child(1) {
-    transform: translateY(6.5px) rotate(45deg);
-  }
-
-  .isOpen .burgerLine:nth-child(2) {
-    opacity: 0;
-  }
-
-  .isOpen .burgerLine:nth-child(3) {
-    transform: translateY(-6.5px) rotate(-45deg);
-  }
-
-  /* Full-screen grey menu; centres the links, scrolls if there are ever too many */
-  .mobileMenu {
-    position: fixed;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
-    bottom: 0;
+  /* Grey panel that slides down from the top (animates to its natural height) */
+  .mobilePanel {
+    display: grid;
+    grid-template-rows: 0fr;
     background: var(--menu-bg);
+    transition: grid-template-rows 300ms ease;
+  }
+
+  .mobileHeader.isOpen .mobilePanel {
+    grid-template-rows: 1fr;
+  }
+
+  .mobileMenu {
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: clamp(14px, 3.6vh, 30px);
-    padding: 24px var(--pad) calc(48px + env(safe-area-inset-bottom));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .mobileMenu[hidden] {
-    display: none;
   }
 
   .mobileMenu > :first-child {
-    margin-top: auto;
+    margin-top: 10px;
   }
 
   .mobileMenu > :last-child {
-    margin-bottom: auto;
+    margin-bottom: 14px;
   }
 
   .mobileLink {
-    color: rgba(255, 255, 255, 0.55);
-    font-size: clamp(26px, 8.5vw, 34px);
-    line-height: 1.15;
-    letter-spacing: 0.01em;
+    padding: 13px 24px;
+    font-size: 18px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.7);
     text-align: center;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .mobileLink.active {
-    color: rgba(255, 255, 255, 0.95);
+    color: #fff;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mobileBar,
-  .burgerLine {
+  .mobilePanel {
     transition: none;
   }
 }
