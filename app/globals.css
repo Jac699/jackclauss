@@ -21,6 +21,8 @@
   /* The largest an image may be drawn */
   --max-w: min(820px, calc(100vw - var(--sidebar-w) - 2 * var(--pad)));
   --max-h: min(520px, calc(var(--vh) * 0.62));
+  /* Horizontal images all share one width; this is only a ceiling for very square ones */
+  --land-h: min(660px, calc(var(--vh) * 0.74));
 }
 
 /* Phones: 100svh ignores the browser bars that come and go */
@@ -143,6 +145,10 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.slide.isLandscape {
+  width: min(var(--max-w), calc(var(--land-h) * var(--ratio, 1)));
 }
 
 .slideImg {
@@ -332,6 +338,8 @@ a {
   display: flex;
   gap: 16px;
   align-items: flex-start;
+  align-self: center; /* a narrower row sits in the middle of the column */
+  width: calc(100% * var(--row-w, 1));
 }
 
 .stackRow > .stackItem {
@@ -440,6 +448,13 @@ a {
   .stackRow {
     flex-direction: column;
     gap: 40px;
+  }
+
+  /* Two tall images still fit side by side on a phone (always full width there) */
+  .stackRow.keepOnPhone {
+    flex-direction: row;
+    gap: 10px;
+    width: 100%;
   }
 
   .stackAlways {

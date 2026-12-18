@@ -9,10 +9,11 @@
        { src: "/work/work-5/01.jpg", title: "Untitled", year: "2026", details: "Charcoal on paper, 50 × 70 cm" }
      Anything you leave out simply isn't shown.
      Add `scale: 0.5` to show an image at half size inside its usual space.
-  5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
-  6. `{ row: ["/a.jpg", "/b.jpg"] }` puts images side by side on desktop (scrolling pages).
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
+  5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
+  6. `{ row: ["/a.jpg", "/b.jpg"] }` puts images side by side on desktop (scrolling pages).
+     Add `together: true` to keep them side by side on phones, `width: 0.75` to make the row smaller.
 */
 
 export type Artwork = {
@@ -36,8 +37,12 @@ export type Gallery = {
   images: (string | Artwork | Section | Row)[];
 };
 
-// Images shown side by side on desktop (stacked on phones).
-export type Row = { row: (string | Artwork)[] };
+// Images shown side by side on desktop (stacked on phones unless `together`).
+export type Row = {
+  row: (string | Artwork)[];
+  together?: boolean; // stay side by side on phones too
+  width?: number; // e.g. 0.75 = the row takes 75% of the column, centred
+};
 
 // A short line shown above the images that follow it (e.g. "Installation, 2026").
 export type Section = { section: string };
@@ -84,16 +89,14 @@ export const galleries: Gallery[] = [
       },
       "/work/donut-of-the-heart/install-01.jpg",
       "/work/donut-of-the-heart/install-02.jpg",
-      "/work/donut-of-the-heart/install-03.jpg",
       "/work/donut-of-the-heart/install-04.jpg",
       "/work/donut-of-the-heart/install-05.jpg",
       "/work/donut-of-the-heart/install-06.jpg",
       { row: ["/work/donut-of-the-heart/install-07.jpg", "/work/donut-of-the-heart/install-08.jpg"] },
-      "/work/donut-of-the-heart/install-09.jpg",
       "/work/donut-of-the-heart/install-10.jpg",
       "/work/donut-of-the-heart/install-11.jpg",
       "/work/donut-of-the-heart/install-13.jpg",
-      { row: ["/work/donut-of-the-heart/install-14.jpg", "/work/donut-of-the-heart/install-15.jpg"] },
+      { row: ["/work/donut-of-the-heart/install-15.jpg", "/work/donut-of-the-heart/install-16.jpg"], together: true, width: 0.75 },
       "/work/donut-of-the-heart/install-17.jpg",
       "/work/donut-of-the-heart/install-18.jpg",
     ],

@@ -9,7 +9,6 @@ export default function HomePage() {
           alt=""
           fill
           priority
-          quality={80}
           sizes="(max-width: 720px) 100vw, 820px"
           className="heroImg"
           draggable={false}

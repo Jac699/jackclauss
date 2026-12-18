@@ -2,10 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // One quality setting for every resized photo (Next only allows the ones listed here).
-    qualities: [80],
-    // Resized copies are cached for 31 days, so each size is only made once a month.
-    minimumCacheTTL: 2678400,
+    // Photos are resized ahead of time by scripts/make-sizes.mjs (high-quality JPEG);
+    // this just points each size at the right file.
+    loader: "custom",
+    loaderFile: "./lib/imageLoader.ts",
+    deviceSizes: [800, 1200, 1800, 2400],
+    imageSizes: [400],
   },
   // The old Installation page now lives inside Whole.
   async redirects() {

@@ -15,6 +15,8 @@ export type Slide = {
   section?: string; // line shown above this image (start of a group)
   group?: string; // the group this image belongs to
   row?: number; // images sharing a row number sit side by side on desktop
+  rowTogether?: boolean; // keep the row side by side on phones
+  rowWidth?: number; // share of the column the row takes (default 1)
 };
 
 type Props = {
@@ -51,7 +53,6 @@ function frameStyle(s: Slide): CSSProperties {
 
 // Phones get a full-width image; desktop never shows it wider than 820px.
 const SIZES = "(max-width: 720px) 100vw, 820px";
-const QUALITY = 80;
 const SWIPE_MIN = 40; // px of horizontal movement that counts as a swipe
 const DESKTOP = "(min-width: 721px)";
 
@@ -103,7 +104,13 @@ function PhoneStack({ label, note, intro, scroll, slides }: Props) {
         group.length === 1 ? (
           <StackItem key={group[0].src} s={group[0]} label={label} total={slides.length} slides={slides} />
         ) : (
-          <div key={group[0].src} className="stackRow">
+          <div
+            key={group[0].src}
+            className={`stackRow${
+              group[0].rowTogether || group.every((s) => s.height > s.width) ? " keepOnPhone" : ""
+            }`}
+            style={group[0].rowWidth ? ({ "--row-w": group[0].rowWidth } as CSSProperties) : undefined}
+          >
             {group.map((s) => (
               <StackItem key={s.src} s={s} label={label} total={slides.length} slides={slides} />
             ))}
@@ -140,7 +147,6 @@ function StackItem({ s, label, total, slides }: { s: Slide; label: string; total
           width={s.width}
           height={s.height}
           sizes={SIZES}
-          quality={QUALITY}
           loading="lazy"
           fetchPriority={i === 0 ? "high" : undefined}
           className="stackImg"
@@ -213,7 +219,6 @@ function DesktopViewer({ label, note, slides }: Props) {
         width: s.width,
         height: s.height,
         sizes: SIZES,
-        quality: QUALITY,
       });
       const img = new window.Image();
       if (props.sizes) img.sizes = props.sizes;
@@ -276,7 +281,6 @@ function DesktopViewer({ label, note, slides }: Props) {
                 alt=""
                 fill
                 sizes={GRID_SIZES}
-                quality={QUALITY}
                 className="thumbImg"
                 draggable={false}
               />
@@ -296,7 +300,10 @@ function DesktopViewer({ label, note, slides }: Props) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <figure className="slide" style={frameStyle(slide)}>
+      <figure
+        className={`slide ${slide.width >= slide.height ? "isLandscape" : "isPortrait"}`}
+        style={frameStyle(slide)}
+      >
         <Image
           key={slide.src}
           src={slide.src}
@@ -304,7 +311,6 @@ function DesktopViewer({ label, note, slides }: Props) {
           width={slide.width}
           height={slide.height}
           sizes={SIZES}
-          quality={QUALITY}
           loading="lazy"
           fetchPriority="high"
           className="slideImg"

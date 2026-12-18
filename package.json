@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/make-sizes.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/make-sizes.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -21,6 +23,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.5.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

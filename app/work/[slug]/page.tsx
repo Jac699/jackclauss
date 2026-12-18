@@ -28,7 +28,14 @@ export default async function WorkPage({ params }: { params: Params }) {
   // A { section } entry labels the images that follow it.
   let group: string | undefined;
   let pending: string | undefined;
-  const items: { art: Artwork; section?: string; group?: string; row?: number }[] = [];
+  const items: {
+    art: Artwork;
+    section?: string;
+    group?: string;
+    row?: number;
+    rowTogether?: boolean;
+    rowWidth?: number;
+  }[] = [];
   let rows = 0;
   for (const item of gallery.images) {
     if (isSection(item)) {
@@ -38,7 +45,14 @@ export default async function WorkPage({ params }: { params: Params }) {
     if (isRow(item)) {
       rows += 1;
       item.row.forEach((r, i) =>
-        items.push({ art: toArtwork(r), section: i === 0 ? pending : undefined, group, row: rows }),
+        items.push({
+          art: toArtwork(r),
+          section: i === 0 ? pending : undefined,
+          group,
+          row: rows,
+          rowTogether: item.together,
+          rowWidth: item.width,
+        }),
       );
     } else {
       items.push({ art: toArtwork(item), section: pending, group });
@@ -48,7 +62,7 @@ export default async function WorkPage({ params }: { params: Params }) {
 
   // Read each image's pixel size at build time so the layout never jumps.
   const slides: Slide[] = await Promise.all(
-    items.map(async ({ art, section, group, row }) => {
+    items.map(async ({ art, section, group, row, rowTogether, rowWidth }) => {
       const size = await imageSizeFromFile(path.join(process.cwd(), "public", art.src));
       const rotated = size.orientation !== undefined && size.orientation >= 5;
       return {
@@ -56,6 +70,8 @@ export default async function WorkPage({ params }: { params: Params }) {
         section,
         group,
         row,
+        rowTogether,
+        rowWidth,
         width: rotated ? size.height : size.width,
         height: rotated ? size.width : size.height,
       };
