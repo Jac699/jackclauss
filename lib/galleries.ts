@@ -59,7 +59,7 @@ export const galleries: Gallery[] = [
     label: "Donut of the Heart",
     scroll: true,
     intro: {
-      meta: "Short film shot on 35mm in *Prague*. 7:01",
+      meta: "Short film shot on 35mm in *Prague*, CZ",
       text: [
         "At the beginning, the sun shines through a doughnut. At the end, that doughnut is teeming with worms. In between, the film's protagonist (whose name is simply O) tries to have a good day. But when the donut he's eating contains a key that seems to open both too much and not enough, O chases after answers. At the heart of the donut, is there a void or a center?",
       ],
