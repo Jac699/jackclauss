@@ -35,15 +35,27 @@ for (const src of sources) {
   if (!todo.length) continue;
   await mkdir(path.dirname(path.join(outRoot, rel)), { recursive: true });
   const base = sharp(src, { limitInputPixels: false }).rotate();
-  await Promise.all(
-    todo.map(([w, out]) =>
-      base
-        .clone()
-        .resize({ width: w, withoutEnlargement: true })
-        .jpeg({ quality: 88, chromaSubsampling: "4:4:4", mozjpeg: true })
-        .toFile(out),
-    ),
-  );
+  for (const [w, out] of todo) {
+    // Resize at 16 bits, then add a whisper of noise before rounding to 8 bits ("dither"),
+    // so smooth dark gradients (red curtains, night skies) don't break into visible bands.
+    const { data, info } = await base
+      .clone()
+      .resize({ width: w, withoutEnlargement: true })
+      .removeAlpha()
+      .toColourspace("rgb16")
+      .raw({ depth: "ushort" })
+      .toBuffer({ resolveWithObject: true });
+    const px = new Uint16Array(data.buffer, data.byteOffset, data.length / 2);
+    const out8 = Buffer.allocUnsafe(px.length);
+    for (let i = 0; i < px.length; i++) {
+      const noise = (Math.random() + Math.random() - 1) * 0.6; // triangular dither, about ±0.6 of a level
+      const v = Math.round(px[i] / 257 + noise);
+      out8[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    await sharp(out8, { raw: { width: info.width, height: info.height, channels: info.channels } })
+      .jpeg({ quality: 90, chromaSubsampling: "4:4:4" })
+      .toFile(out);
+  }
   made += todo.length;
 }
 console.log(`sized images: ${made} made, ${sources.length} sources, ${((Date.now() - t0) / 1000).toFixed(1)}s`);
