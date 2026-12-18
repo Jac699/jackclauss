@@ -390,6 +390,10 @@ a {
   color: var(--muted);
 }
 
+.stackSectionEnd {
+  margin: 12px 0 0;
+}
+
 /* Side-by-side images on desktop; widths follow each image's shape so heights match */
 .stackRow {
   display: flex;

@@ -12,7 +12,7 @@
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
   5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
-     Put *asterisks* around a title to set it in italics.
+     Put *asterisks* around a title to set it in italics. Add `at: "end"` to show it after the last one.
   6. `{ row: ["/a.jpg", "/b.jpg"] }` puts images side by side on desktop (scrolling pages).
      Add `together: true` to keep them side by side on phones, `width: 0.75` to make the row smaller.
 */
@@ -47,7 +47,7 @@ export type Row = {
 };
 
 // A short line shown above the images that follow it (e.g. "Installation, 2026").
-export type Section = { section: string };
+export type Section = { section: string; at?: "end" }; // at: "end" = after the last image instead
 
 export const email = "jac699@cornell.edu";
 
@@ -69,8 +69,7 @@ export const galleries: Gallery[] = [
       "Katie Vidian, assistant director and production designer",
     ],
     images: [
-      "/work/donut-of-the-heart/still-01.jpg",
-      "/work/donut-of-the-heart/still-03.jpg",
+      { row: ["/work/donut-of-the-heart/still-01.jpg", "/work/donut-of-the-heart/still-03.jpg"] },
       "/work/donut-of-the-heart/still-02.jpg",
       "/work/donut-of-the-heart/still-04.jpg",
       "/work/donut-of-the-heart/still-05.jpg",
@@ -122,7 +121,7 @@ export const galleries: Gallery[] = [
       { src: "/work/work-1/02.jpg", scale: 0.5 },
       "/work/work-1/10.jpg",
       { src: "/work/work-1/11.jpg", scale: 0.8 },
-      { section: "Installation, Olive Tjaden Gallery, Cornell University, Fall 2025" },
+      { section: "Installation, Olive Tjaden Gallery, Cornell University, Fall 2025", at: "end" },
       "/work/work-1/install-07.jpg",
       { src: "/work/work-1/install-08.jpg", scale: 0.5 },
       "/work/work-1/install-06.jpg",

@@ -13,6 +13,7 @@ export type Slide = {
   details?: string;
   scale?: number;
   section?: string; // line shown above this image (start of a group)
+  sectionEnd?: string; // line shown after this image (end of a group)
   group?: string; // the group this image belongs to
   row?: number; // images sharing a row number sit side by side on desktop
   rowTogether?: boolean; // keep the row side by side on phones
@@ -182,6 +183,11 @@ function StackItem({ s, label, total, slides }: { s: Slide; label: string; total
         <figcaption className="stackCaption">
           <Caption s={s} />
         </figcaption>
+      )}
+      {s.sectionEnd && (
+        <p className="stackSection stackSectionEnd">
+          <Inline text={s.sectionEnd} />
+        </p>
       )}
     </figure>
   );
@@ -369,9 +375,9 @@ function DesktopViewer({ label, note, slides }: Props) {
         </nav>
       )}
 
-      {slide.group && (
+      {(slide.sectionEnd || slide.group) && (
         <p className="groupNote">
-          <Inline text={slide.group} />
+          <Inline text={(slide.sectionEnd || slide.group)!} />
         </p>
       )}
 

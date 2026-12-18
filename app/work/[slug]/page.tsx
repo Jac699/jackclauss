@@ -25,12 +25,15 @@ export default async function WorkPage({ params }: { params: Params }) {
   const gallery = getGallery(slug);
   if (!gallery) notFound();
 
-  // A { section } entry labels the images that follow it.
+  // A { section } entry labels the images that follow it: above the first one,
+  // or after the last one when it says `at: "end"`.
   let group: string | undefined;
   let pending: string | undefined;
+  let endNote: string | undefined;
   const items: {
     art: Artwork;
     section?: string;
+    sectionEnd?: string;
     group?: string;
     row?: number;
     rowTogether?: boolean;
@@ -39,7 +42,14 @@ export default async function WorkPage({ params }: { params: Params }) {
   let rows = 0;
   for (const item of gallery.images) {
     if (isSection(item)) {
-      group = pending = item.section;
+      if (endNote && items.length) items[items.length - 1].sectionEnd = endNote;
+      endNote = undefined;
+      if (item.at === "end") {
+        group = pending = undefined;
+        endNote = item.section;
+      } else {
+        group = pending = item.section;
+      }
       continue;
     }
     if (isRow(item)) {
@@ -59,15 +69,17 @@ export default async function WorkPage({ params }: { params: Params }) {
     }
     pending = undefined;
   }
+  if (endNote && items.length) items[items.length - 1].sectionEnd = endNote;
 
   // Read each image's pixel size at build time so the layout never jumps.
   const slides: Slide[] = await Promise.all(
-    items.map(async ({ art, section, group, row, rowTogether, rowWidth }) => {
+    items.map(async ({ art, section, sectionEnd, group, row, rowTogether, rowWidth }) => {
       const size = await imageSizeFromFile(path.join(process.cwd(), "public", art.src));
       const rotated = size.orientation !== undefined && size.orientation >= 5;
       return {
         ...art,
         section,
+        sectionEnd,
         group,
         row,
         rowTogether,
