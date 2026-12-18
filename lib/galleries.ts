@@ -9,6 +9,7 @@
        { src: "/work/work-5/01.jpg", title: "Untitled", year: "2026", details: "Charcoal on paper, 50 × 70 cm" }
      Anything you leave out simply isn't shown.
      Add `scale: 0.5` to show an image at half size inside its usual space.
+  5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
 */
@@ -31,8 +32,11 @@ export type Gallery = {
     text?: string[]; // paragraphs
     request?: boolean; // adds "Screening link available on request" + email
   };
-  images: (string | Artwork)[];
+  images: (string | Artwork | Section)[];
 };
+
+// A short line shown above the images that follow it (e.g. "Installation, 2026").
+export type Section = { section: string };
 
 export const email = "jac699@cornell.edu";
 
@@ -48,29 +52,48 @@ export const galleries: Gallery[] = [
       request: true,
     },
     images: [
-      "/work/donut-of-the-heart/01.jpg",
-      "/work/donut-of-the-heart/02.jpg",
-      "/work/donut-of-the-heart/03.jpg",
-      "/work/donut-of-the-heart/04.jpg",
-      "/work/donut-of-the-heart/05.jpg",
-      "/work/donut-of-the-heart/06.jpg",
-      "/work/donut-of-the-heart/07.jpg",
-      "/work/donut-of-the-heart/08.jpg",
-      "/work/donut-of-the-heart/09.jpg",
-      "/work/donut-of-the-heart/10.jpg",
-      "/work/donut-of-the-heart/11.jpg",
-      "/work/donut-of-the-heart/12.jpg",
-      "/work/donut-of-the-heart/13.jpg",
-      "/work/donut-of-the-heart/14.jpg",
-      "/work/donut-of-the-heart/15.jpg",
-      "/work/donut-of-the-heart/16.jpg",
-      "/work/donut-of-the-heart/17.jpg",
-      "/work/donut-of-the-heart/18.jpg",
-      "/work/donut-of-the-heart/19.jpg",
-      "/work/donut-of-the-heart/20.jpg",
-      "/work/donut-of-the-heart/21.jpg",
-      "/work/donut-of-the-heart/22.jpg",
-      "/work/donut-of-the-heart/23.jpg",
+      "/work/donut-of-the-heart/still-01.jpg",
+      "/work/donut-of-the-heart/still-02.jpg",
+      "/work/donut-of-the-heart/still-03.jpg",
+      "/work/donut-of-the-heart/still-04.jpg",
+      "/work/donut-of-the-heart/still-05.jpg",
+      "/work/donut-of-the-heart/still-06.jpg",
+      "/work/donut-of-the-heart/still-07.jpg",
+      "/work/donut-of-the-heart/still-08.jpg",
+      "/work/donut-of-the-heart/still-09.jpg",
+      "/work/donut-of-the-heart/still-10.jpg",
+      "/work/donut-of-the-heart/still-11.jpg",
+      "/work/donut-of-the-heart/still-12.jpg",
+      "/work/donut-of-the-heart/still-13.jpg",
+      "/work/donut-of-the-heart/still-14.jpg",
+      "/work/donut-of-the-heart/still-15.jpg",
+      "/work/donut-of-the-heart/still-16.jpg",
+      "/work/donut-of-the-heart/still-17.jpg",
+      "/work/donut-of-the-heart/still-18.jpg",
+      "/work/donut-of-the-heart/still-19.jpg",
+      "/work/donut-of-the-heart/still-20.jpg",
+      "/work/donut-of-the-heart/still-21.jpg",
+      "/work/donut-of-the-heart/still-22.jpg",
+      "/work/donut-of-the-heart/still-23.jpg",
+      { section: "Installation, 2026: fiber prints with props and materials from the film" },
+      "/work/donut-of-the-heart/install-01.jpg",
+      "/work/donut-of-the-heart/install-02.jpg",
+      "/work/donut-of-the-heart/install-03.jpg",
+      "/work/donut-of-the-heart/install-04.jpg",
+      "/work/donut-of-the-heart/install-05.jpg",
+      "/work/donut-of-the-heart/install-06.jpg",
+      "/work/donut-of-the-heart/install-07.jpg",
+      "/work/donut-of-the-heart/install-08.jpg",
+      "/work/donut-of-the-heart/install-09.jpg",
+      "/work/donut-of-the-heart/install-10.jpg",
+      "/work/donut-of-the-heart/install-11.jpg",
+      "/work/donut-of-the-heart/install-12.jpg",
+      "/work/donut-of-the-heart/install-13.jpg",
+      "/work/donut-of-the-heart/install-14.jpg",
+      "/work/donut-of-the-heart/install-15.jpg",
+      "/work/donut-of-the-heart/install-16.jpg",
+      "/work/donut-of-the-heart/install-17.jpg",
+      "/work/donut-of-the-heart/install-18.jpg",
     ],
   },
   {
@@ -86,6 +109,7 @@ export const galleries: Gallery[] = [
       { src: "/work/work-1/02.jpg", scale: 0.5 },
       "/work/work-1/10.jpg",
       { src: "/work/work-1/11.jpg", scale: 0.8 },
+      { section: "Installation, Olive Tjaden Gallery, Cornell University, Fall 2025" },
       "/work/work-1/install-07.jpg",
       { src: "/work/work-1/install-08.jpg", scale: 0.5 },
       "/work/work-1/install-06.jpg",
@@ -144,4 +168,8 @@ export function getGallery(slug: string) {
 
 export function toArtwork(item: string | Artwork): Artwork {
   return typeof item === "string" ? { src: item } : item;
+}
+
+export function isSection(item: string | Artwork | Section): item is Section {
+  return typeof item === "object" && "section" in item;
 }

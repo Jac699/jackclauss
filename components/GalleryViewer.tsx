@@ -12,6 +12,8 @@ export type Slide = {
   year?: string;
   details?: string;
   scale?: number;
+  section?: string; // line shown above this image (start of a group)
+  group?: string; // the group this image belongs to
 };
 
 type Props = {
@@ -98,7 +100,8 @@ function PhoneStack({ label, note, intro, scroll, slides }: Props) {
       {note && <p className="stackNote">{note}</p>}
       {slides.map((s, i) => {
         return (
-          <figure key={s.src} className="stackItem">
+          <figure key={s.src} className={`stackItem${s.section ? " hasSection" : ""}`}>
+            {s.section && <p className="stackSection">{s.section}</p>}
             <div className="stackFrame" style={frameStyle(s)}>
               <Image
                 src={s.src}
@@ -242,7 +245,7 @@ function DesktopViewer({ label, note, slides }: Props) {
                 <Caption s={slide} />
               </span>
             ) : (
-              note && <span className="captionDetails">{note}</span>
+              (slide.group || note) && <span className="captionDetails">{slide.group || note}</span>
             )}
           </span>
           {canNav && (

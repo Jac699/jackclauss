@@ -272,6 +272,16 @@ a {
   margin: 0;
 }
 
+/* A new group (e.g. installation views) gets extra space above and a small label */
+.stackItem.hasSection {
+  margin-top: 40px;
+}
+
+.stackSection {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
 .stackCaption {
   margin-top: 8px;
   color: var(--muted);
