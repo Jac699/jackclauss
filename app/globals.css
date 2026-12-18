@@ -15,6 +15,7 @@
 
   --vh: 100vh;
   --sidebar-w: 220px;
+  --nudge: calc(var(--sidebar-w) / -2);
   --pad: 100px;
   --header-h: 0px;
 
@@ -123,7 +124,7 @@ a {
 /* Nudged left by half the sidebar so the image feels centred on the whole window */
 .hero,
 .slide {
-  transform: translateX(calc(var(--sidebar-w) / -2));
+  transform: translateX(var(--nudge));
 }
 
 .hero {
@@ -140,7 +141,8 @@ a {
 .slide {
   position: relative;
   margin: 0;
-  width: min(var(--max-w), calc(var(--max-h) * var(--ratio, 1)));
+  /* verticals and horizontals share one frame: verticals as tall as it allows, horizontals as wide */
+  width: min(var(--max-w), calc(var(--land-h) * var(--ratio, 1)));
   aspect-ratio: var(--ratio, 1);
   display: flex;
   align-items: center;
@@ -174,8 +176,17 @@ a {
 .zones {
   position: absolute;
   inset: 0;
-  display: flex;
+  display: grid;
+  /* split exactly at the image's centre line (the image is nudged left by --nudge) */
+  grid-template-columns: calc(50% + var(--nudge)) 1fr;
   z-index: 2;
+}
+
+/* The image sits above the left/right zones but lets clicks pass through,
+   except for the narrow ↑ strip down its middle. */
+.deskViewer .slide {
+  z-index: 3;
+  pointer-events: none;
 }
 
 .zone {
@@ -196,18 +207,22 @@ a {
 }
 
 .zoneLeft {
-  flex: 2;
   cursor: w-resize;
 }
 
-.zoneUp {
-  flex: 1;
-  cursor: n-resize;
+.zoneRight {
+  cursor: e-resize;
 }
 
-.zoneRight {
-  flex: 2;
-  cursor: e-resize;
+.zoneUp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(56px, calc(16% * var(--scale, 1)));
+  height: calc(100% * var(--scale, 1));
+  pointer-events: auto;
+  cursor: n-resize;
 }
 
 /* Image numbers, always in the same spot at the bottom left (Owen McCarter style) */
@@ -470,6 +485,10 @@ a {
   .slide,
   .stackAlways {
     transform: none;
+  }
+
+  :root {
+    --nudge: 0px;
   }
 }
 

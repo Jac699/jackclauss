@@ -200,9 +200,9 @@ function StackItem({ s, label, total, slides }: { s: Slide; label: string; total
 const GRID_SIZES = "(max-width: 1100px) 33vw, 380px";
 
 /*
-  Desktop, like Matthew Genitempo's site: the image area is split into three zones.
-  Left 40% = previous (← cursor), middle 20% = all images as a grid (↑ cursor),
-  right 40% = next (→ cursor). Arrow keys work too; Escape or ↓ leaves the grid.
+  Desktop, like Matthew Genitempo's site: left of the image's centre line = previous (← cursor),
+  right of it = next (→ cursor), and a narrow strip down the middle of the image itself =
+  all images as a grid (↑ cursor). Arrow keys work too; Escape or ↓ leaves the grid.
 */
 function DesktopViewer({ label, note, slides }: Props) {
   const [index, setIndex] = useState(0);
@@ -360,6 +360,10 @@ function DesktopViewer({ label, note, slides }: Props) {
             </span>
           </figcaption>
         )}
+
+        {canNav && (
+          <button type="button" className="zone zoneUp" aria-label="Show all images" onClick={tap(openGrid)} />
+        )}
       </figure>
 
       {canNav && (
@@ -388,7 +392,6 @@ function DesktopViewer({ label, note, slides }: Props) {
       {canNav && (
         <div className="zones">
           <button type="button" className="zone zoneLeft" aria-label="Previous image" onClick={tap(prev)} />
-          <button type="button" className="zone zoneUp" aria-label="Show all images" onClick={tap(openGrid)} />
           <button type="button" className="zone zoneRight" aria-label="Next image" onClick={tap(next)} />
         </div>
       )}
