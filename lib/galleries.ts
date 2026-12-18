@@ -34,6 +34,7 @@ export type Gallery = {
     text?: string[]; // paragraphs
     request?: boolean; // adds "Screening link available on request" + email
   };
+  outro?: string[]; // lines shown after the last image (credits, thanks)
   images: (string | Artwork | Section | Row)[];
 };
 
@@ -60,10 +61,16 @@ export const galleries: Gallery[] = [
       meta: "Short film, 35mm",
       request: true,
     },
+    outro: [
+      "Special thanks",
+      "Nathan Gold, director of photography",
+      "Henry Brant-Lewis, producer",
+      "Katie Vidian, assistant director and production designer",
+    ],
     images: [
       "/work/donut-of-the-heart/still-01.jpg",
-      "/work/donut-of-the-heart/still-02.jpg",
       "/work/donut-of-the-heart/still-03.jpg",
+      "/work/donut-of-the-heart/still-02.jpg",
       "/work/donut-of-the-heart/still-04.jpg",
       "/work/donut-of-the-heart/still-05.jpg",
       "/work/donut-of-the-heart/still-06.jpg",
@@ -85,7 +92,7 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/still-23.jpg",
       {
         section:
-          "Installation, Rue Antoine, Montmartre, Paris, 2026. Fiber prints shown with props and materials from the film.",
+          "Installation at Rue Antoine in Montmartre, Paris. 2026. Prints shown with film props and other related objects.",
       },
       "/work/donut-of-the-heart/install-01.jpg",
       "/work/donut-of-the-heart/install-02.jpg",
@@ -96,7 +103,7 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/install-10.jpg",
       "/work/donut-of-the-heart/install-11.jpg",
       "/work/donut-of-the-heart/install-13.jpg",
-      { row: ["/work/donut-of-the-heart/install-15.jpg", "/work/donut-of-the-heart/install-16.jpg"], together: true, width: 0.75 },
+      { row: ["/work/donut-of-the-heart/install-15.jpg", "/work/donut-of-the-heart/install-16.jpg"], together: true },
       "/work/donut-of-the-heart/install-17.jpg",
       "/work/donut-of-the-heart/install-18.jpg",
     ],
@@ -155,13 +162,13 @@ export const galleries: Gallery[] = [
         year: "2022",
         details: "Oil, burlap and trash on canvas, 30 × 44 in.",
       },
-      { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
-      { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
+      { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on paper, 18 × 24 in." },
+      { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on paper, 18 × 24 in." },
       {
         src: "/work/work-3/06-v2.jpg",
         title: "Self Portrait 1",
         year: "2022",
-        details: "Ink on newsprint, 18 × 24 in.",
+        details: "Ink on paper, 18 × 24 in.",
       },
     ],
   },

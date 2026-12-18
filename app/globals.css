@@ -210,6 +210,49 @@ a {
   cursor: e-resize;
 }
 
+/* Image numbers, always in the same spot at the bottom left (Owen McCarter style) */
+.indexRow {
+  position: fixed;
+  left: var(--pad);
+  bottom: calc(var(--pad) + 28px);
+  max-width: 230px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  z-index: 3;
+}
+
+.indexNum {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.indexNum:hover {
+  color: var(--accent);
+}
+
+.indexNum.current {
+  color: var(--ink);
+}
+
+/* Section label (e.g. installation views), shown once in the bottom right corner */
+.groupNote {
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--pad);
+  max-width: 320px;
+  margin: 0;
+  text-align: right;
+  color: var(--muted);
+  z-index: 3;
+}
+
 /* All images at once: three columns of evenly cropped tiles */
 .gridView {
   align-items: flex-start;
@@ -316,6 +359,20 @@ a {
 
 .introRequest {
   margin-top: 16px;
+}
+
+.outro {
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+.outro p {
+  margin: 0;
+}
+
+.outroTitle {
+  margin-bottom: 6px !important;
+  color: var(--ink);
 }
 
 .stackItem {

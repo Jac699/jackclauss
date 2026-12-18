@@ -84,6 +84,7 @@ export default async function WorkPage({ params }: { params: Params }) {
       label={gallery.label}
       note={gallery.note}
       intro={gallery.intro}
+      outro={gallery.outro}
       scroll={gallery.scroll}
       slides={slides}
     />

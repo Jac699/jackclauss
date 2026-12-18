@@ -23,6 +23,7 @@ type Props = {
   label: string;
   note?: string; // one line about the whole series
   intro?: Gallery["intro"];
+  outro?: string[];
   scroll?: boolean; // long scroll on desktop too
   slides: Slide[];
 };
@@ -95,7 +96,7 @@ function Intro({ label, intro }: { label: string; intro: NonNullable<Props["intr
   );
 }
 
-function PhoneStack({ label, note, intro, scroll, slides }: Props) {
+function PhoneStack({ label, note, intro, outro, scroll, slides }: Props) {
   return (
     <section className={`stack${scroll ? " stackAlways" : ""}`} aria-label={label}>
       {intro && <Intro label={label} intro={intro} />}
@@ -116,6 +117,15 @@ function PhoneStack({ label, note, intro, scroll, slides }: Props) {
             ))}
           </div>
         ),
+      )}
+      {outro && (
+        <footer className="outro">
+          {outro.map((line, i) => (
+            <p key={i} className={i === 0 ? "outroTitle" : "outroLine"}>
+              {line}
+            </p>
+          ))}
+        </footer>
       )}
     </section>
   );
@@ -318,23 +328,33 @@ function DesktopViewer({ label, note, slides }: Props) {
           onContextMenu={(e) => e.preventDefault()}
         />
 
-        <figcaption className="caption" aria-live="polite">
-          <span className="captionText">
-            {hasCaption(slide) ? (
-              <span className="captionDetails">
-                <Caption s={slide} />
-              </span>
-            ) : (
-              (slide.group || note) && <span className="captionDetails">{slide.group || note}</span>
-            )}
-          </span>
-          {canNav && (
-            <span className="counter">
-              {index + 1} / {total}
+        {(hasCaption(slide) || note) && (
+          <figcaption className="caption">
+            <span className="captionText">
+              <span className="captionDetails">{hasCaption(slide) ? <Caption s={slide} /> : note}</span>
             </span>
-          )}
-        </figcaption>
+          </figcaption>
+        )}
       </figure>
+
+      {canNav && (
+        <nav className="indexRow" aria-label="Images">
+          {slides.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              className={`indexNum${i === index ? " current" : ""}`}
+              aria-label={`Image ${i + 1} of ${total}`}
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => setIndex(i)}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {slide.group && <p className="groupNote">{slide.group}</p>}
 
       {canNav && (
         <div className="zones">
