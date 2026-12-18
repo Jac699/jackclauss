@@ -90,7 +90,11 @@ function Intro({ label, intro }: { label: string; intro: NonNullable<Props["intr
   return (
     <header className="intro">
       <h1 className="introTitle">{label}</h1>
-      {intro.meta && <p className="introMeta">{intro.meta}</p>}
+      {intro.meta && (
+        <p className="introMeta">
+          <Inline text={intro.meta} />
+        </p>
+      )}
       {intro.text?.map((t, i) => (
         <p key={i} className="introText">
           {t}
