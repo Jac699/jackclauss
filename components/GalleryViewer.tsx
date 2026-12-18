@@ -47,6 +47,17 @@ function hasCaption(s: Slide) {
   return Boolean(s.title || s.year || s.details);
 }
 
+// "*Title*" in a note is shown in italics.
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\*[^*]+\*)/).map((part, i) =>
+        part.startsWith("*") && part.endsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : part,
+      )}
+    </>
+  );
+}
+
 // --ratio sizes the image's space; --scale (if any) shrinks the image inside that space.
 function frameStyle(s: Slide): CSSProperties {
   return { "--ratio": s.width / s.height, "--scale": s.scale ?? 1 } as CSSProperties;
@@ -149,7 +160,11 @@ function StackItem({ s, label, total, slides }: { s: Slide; label: string; total
       className={`stackItem${s.section ? " hasSection" : ""}`}
       style={{ "--ratio": s.width / s.height } as CSSProperties}
     >
-      {s.section && <p className="stackSection">{s.section}</p>}
+      {s.section && (
+        <p className="stackSection">
+          <Inline text={s.section} />
+        </p>
+      )}
       <div className="stackFrame" style={frameStyle(s)}>
         <Image
           src={s.src}
@@ -354,7 +369,11 @@ function DesktopViewer({ label, note, slides }: Props) {
         </nav>
       )}
 
-      {slide.group && <p className="groupNote">{slide.group}</p>}
+      {slide.group && (
+        <p className="groupNote">
+          <Inline text={slide.group} />
+        </p>
+      )}
 
       {canNav && (
         <div className="zones">

@@ -12,6 +12,7 @@
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
   5. `{ section: "Installation, 2026" }` between images adds a small line above the ones after it.
+     Put *asterisks* around a title to set it in italics.
   6. `{ row: ["/a.jpg", "/b.jpg"] }` puts images side by side on desktop (scrolling pages).
      Add `together: true` to keep them side by side on phones, `width: 0.75` to make the row smaller.
 */
@@ -88,11 +89,11 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/still-19-bw.jpg",
       "/work/donut-of-the-heart/still-20.jpg",
       "/work/donut-of-the-heart/still-21.jpg",
-      "/work/donut-of-the-heart/still-22.jpg",
+      { src: "/work/donut-of-the-heart/still-22.jpg", scale: 0.8 },
       "/work/donut-of-the-heart/still-23.jpg",
       {
         section:
-          "Installation at Rue Antoine in Montmartre, Paris. 2026. Prints shown with film props and other related objects.",
+          "Installation at Rue Antoine in Montmartre, Paris, 2026, in *Invitation to Love*, a show that turned the gallery into David Lynch's Red Room. Prints shown with film props and other related objects.",
       },
       "/work/donut-of-the-heart/install-01.jpg",
       "/work/donut-of-the-heart/install-02.jpg",
