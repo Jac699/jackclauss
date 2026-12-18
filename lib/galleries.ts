@@ -1,7 +1,26 @@
+/*
+  HOW TO ADD WORK
+  ---------------
+  1. Put the image files in /public/work/<slug>/ (for example /public/work/work-5/01.jpg).
+     Full-resolution JPGs are fine: the site makes phone- and desktop-sized copies automatically.
+  2. Add or edit a block in `galleries` below. The order here is the order in the menu,
+     and the order of `images` is the order they appear.
+  3. An image can be just its path, or an object with a caption:
+       { src: "/work/work-5/01.jpg", title: "Untitled", year: "2026", details: "Charcoal on paper, 50 × 70 cm" }
+     Anything you leave out simply isn't shown.
+*/
+
+export type Artwork = {
+  src: string; // path inside /public
+  title?: string;
+  year?: string;
+  details?: string; // medium, dimensions, etc.
+};
+
 export type Gallery = {
-  slug: string;
-  label: string; // what shows in the sidebar
-  images: string[]; // paths inside /public
+  slug: string; // the web address: /work/<slug>
+  label: string; // what shows in the menu
+  images: (string | Artwork)[];
 };
 
 export const siteName = "Jack Clauss";
@@ -22,7 +41,6 @@ export const galleries: Gallery[] = [
       "/work/work-1/09.jpg",
       "/work/work-1/10.jpg",
       "/work/work-1/11.jpg",
-
     ],
   },
   {
@@ -53,10 +71,8 @@ export const galleries: Gallery[] = [
       "/work/work-3/08.jpg",
       "/work/work-3/09.jpg",
       "/work/work-3/10.jpg",
-  
     ],
   },
-
   {
     slug: "work-4",
     label: "Installation",
@@ -71,12 +87,14 @@ export const galleries: Gallery[] = [
       "/work/work-4/08.jpg",
       "/work/work-4/09.jpg",
       "/work/work-4/10.jpg",
-   
     ],
   },
-  
 ];
 
 export function getGallery(slug: string) {
   return galleries.find((g) => g.slug === slug);
+}
+
+export function toArtwork(item: string | Artwork): Artwork {
+  return typeof item === "string" ? { src: item } : item;
 }

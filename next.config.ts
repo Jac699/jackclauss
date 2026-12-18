@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    // One quality setting for every resized photo (Next only allows the ones listed here).
+    qualities: [80],
+    // Resized copies are cached for 31 days, so each size is only made once a month.
+    minimumCacheTTL: 2678400,
+  },
 };
 
 export default nextConfig;

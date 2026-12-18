@@ -1,119 +1,189 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Image, { getImageProps } from "next/image";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
-type Props = {
-  images: string[];
+export type Slide = {
+  src: string;
+  width: number;
+  height: number;
+  title?: string;
+  year?: string;
+  details?: string;
 };
 
-export default function GalleryViewer({ images }: Props) {
-  const frameRef = useRef<HTMLDivElement>(null);
+type Props = {
+  label: string;
+  slides: Slide[];
+};
 
+// Phones get a full-width image; desktop never shows it wider than 820px.
+const SIZES = "(max-width: 720px) 100vw, 820px";
+const QUALITY = 80;
+const SWIPE_MIN = 40; // px of horizontal movement that counts as a swipe
+const DESKTOP = "(min-width: 721px)";
+
+/*
+  Two layouts, chosen by CSS (globals.css):
+  - Phones: every image stacked in one long scroll.
+  - Desktop/tablet: one image at a time; click/tap the left or right half,
+    swipe, or use the arrow keys.
+  Images are lazy-loaded, so the hidden layout never downloads anything.
+*/
+export default function GalleryViewer({ label, slides }: Props) {
+  return (
+    <>
+      <PhoneStack label={label} slides={slides} />
+      <DesktopViewer label={label} slides={slides} />
+    </>
+  );
+}
+
+function PhoneStack({ label, slides }: Props) {
+  return (
+    <section className="stack" aria-label={label}>
+      {slides.map((s, i) => (
+        <Image
+          key={s.src}
+          src={s.src}
+          alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
+          width={s.width}
+          height={s.height}
+          sizes={SIZES}
+          quality={QUALITY}
+          loading="lazy"
+          fetchPriority={i === 0 ? "high" : undefined}
+          className="stackImg"
+          draggable={false}
+        />
+      ))}
+    </section>
+  );
+}
+
+function DesktopViewer({ label, slides }: Props) {
   const [index, setIndex] = useState(0);
-  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const total = slides.length;
+  const slide = slides[index];
+  const canNav = total > 1;
 
-  const src = images?.[index] ?? null;
-  const canNav = images && images.length > 1;
+  const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
+  const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
 
-  // Reset to first image when gallery changes
+  // Arrow keys
   useEffect(() => {
-    setIndex(0);
-  }, [images]);
-
-  // Load image to get natural dimensions (for accurate contain-fit bounds)
-  useEffect(() => {
-    if (!src) return;
-
-    const img = new Image();
-    img.src = src;
-    img.onload = () => {
-      setNatural({ w: img.naturalWidth, h: img.naturalHeight });
+    if (!canNav) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!window.matchMedia(DESKTOP).matches) return;
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
     };
-  }, [src]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canNav, prev, next]);
 
-  const prev = () => {
-    if (!images?.length) return;
-    setIndex((i) => (i - 1 + images.length) % images.length);
+  // Quietly load the images on either side so the next click is instant (desktop only).
+  useEffect(() => {
+    if (!canNav || !window.matchMedia(DESKTOP).matches) return;
+    for (const i of [(index + 1) % total, (index - 1 + total) % total]) {
+      const s = slides[i];
+      const { props } = getImageProps({
+        src: s.src,
+        alt: "",
+        width: s.width,
+        height: s.height,
+        sizes: SIZES,
+        quality: QUALITY,
+      });
+      const img = new window.Image();
+      if (props.sizes) img.sizes = props.sizes;
+      if (props.srcSet) img.srcset = props.srcSet;
+      img.src = props.src;
+    }
+  }, [index, total, slides, canNav]);
+
+  // Swipe left/right (tablets). A swipe swallows the tap that follows it.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) {
+      touch.current = null; // pinch-zoom: leave it alone
+      return;
+    }
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    swiped.current = false;
   };
 
-  const next = () => {
-    if (!images?.length) return;
-    setIndex((i) => (i + 1) % images.length);
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start || !canNav) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swiped.current = true;
+      if (dx < 0) next();
+      else prev();
+    }
   };
 
-  // Compute the real visible image rect inside the frame (object-fit: contain)
-  useLayoutEffect(() => {
-    const el = frameRef.current;
-    if (!el || !natural) return;
+  const tap = (go: () => void) => () => {
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
+    go();
+  };
 
-    const recalc = () => {
-      const cw = el.clientWidth;
-      const ch = el.clientHeight;
+  if (!slide) return null;
 
-      const imgRatio = natural.w / natural.h;
-      const boxRatio = cw / ch;
-
-      let w = 0,
-        h = 0,
-        left = 0,
-        top = 0;
-
-      if (boxRatio > imgRatio) {
-        // frame is wider than image -> image height fits
-        h = ch;
-        w = h * imgRatio;
-        left = (cw - w) / 2;
-        top = 0;
-      } else {
-        // frame is taller than image -> image width fits
-        w = cw;
-        h = w / imgRatio;
-        left = 0;
-        top = (ch - h) / 2;
-      }
-
-      el.style.setProperty("--img-left", `${left}px`);
-      el.style.setProperty("--img-top", `${top}px`);
-      el.style.setProperty("--img-w", `${w}px`);
-      el.style.setProperty("--img-h", `${h}px`);
-      el.style.setProperty("--img-w-half", `${w / 2}px`);
-    };
-
-    recalc();
-    window.addEventListener("resize", recalc);
-    return () => window.removeEventListener("resize", recalc);
-  }, [natural, index]);
-
-  if (!src) return null;
+  const caption = [slide.title, slide.year].filter(Boolean).join(", ");
+  const alt = slide.title || `${label}, image ${index + 1} of ${total}`;
 
   return (
-    <div className="viewer">
-      <div className="frame" ref={frameRef}>
-        {canNav && (
-          <>
-            <button
-              type="button"
-              className="hotzone left"
-              aria-label="Previous image"
-              onClick={prev}
-            />
-            <button
-              type="button"
-              className="hotzone right"
-              aria-label="Next image"
-              onClick={next}
-            />
-          </>
-        )}
-
-        <img
-          src={src}
-          className="img"
-          alt=""
+    <section className="viewer deskViewer" aria-label={label}>
+      <figure
+        className="slide"
+        style={{ "--ratio": slide.width / slide.height } as CSSProperties}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+      >
+        <Image
+          key={slide.src}
+          src={slide.src}
+          alt={alt}
+          width={slide.width}
+          height={slide.height}
+          sizes={SIZES}
+          quality={QUALITY}
+          loading="lazy"
+          fetchPriority="high"
+          className="slideImg"
           draggable={false}
           onContextMenu={(e) => e.preventDefault()}
         />
-      </div>
-    </div>
+
+        {canNav && (
+          <>
+            <button type="button" className="hotzone left" aria-label="Previous image" onClick={tap(prev)} />
+            <button type="button" className="hotzone right" aria-label="Next image" onClick={tap(next)} />
+          </>
+        )}
+
+        <figcaption className="caption" aria-live="polite">
+          <span className="captionText">
+            {caption && <span className="captionTitle">{caption}</span>}
+            {slide.details && <span className="captionDetails">{slide.details}</span>}
+          </span>
+          {canNav && (
+            <span className="counter">
+              {index + 1} / {total}
+            </span>
+          )}
+        </figcaption>
+      </figure>
+    </section>
   );
 }

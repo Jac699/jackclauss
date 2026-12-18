@@ -1,16 +1,43 @@
+import path from "node:path";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getGallery } from "@/lib/galleries";
-import GalleryViewer from "@/components/GalleryViewer";
+import { imageSizeFromFile } from "image-size/fromFile";
+import { galleries, getGallery, toArtwork } from "@/lib/galleries";
+import GalleryViewer, { type Slide } from "@/components/GalleryViewer";
 
-export default async function WorkPage({
-  params,
-}: {
-  params: Promise<{ slug: string }> | { slug: string };
-}) {
-  const resolvedParams = await params;
-  const gallery = getGallery(resolvedParams.slug);
+type Params = Promise<{ slug: string }>;
 
-  if (!gallery) return notFound();
+// Every gallery page is built ahead of time; unknown addresses 404.
+export const dynamicParams = false;
 
-  return <GalleryViewer images={gallery.images} />;
+export function generateStaticParams() {
+  return galleries.map((g) => ({ slug: g.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  const gallery = getGallery(slug);
+  return gallery ? { title: gallery.label } : {};
+}
+
+export default async function WorkPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const gallery = getGallery(slug);
+  if (!gallery) notFound();
+
+  // Read each image's pixel size at build time so the layout never jumps.
+  const slides: Slide[] = await Promise.all(
+    gallery.images.map(async (item) => {
+      const art = toArtwork(item);
+      const size = await imageSizeFromFile(path.join(process.cwd(), "public", art.src));
+      const rotated = size.orientation !== undefined && size.orientation >= 5;
+      return {
+        ...art,
+        width: rotated ? size.height : size.width,
+        height: rotated ? size.width : size.height,
+      };
+    }),
+  );
+
+  return <GalleryViewer key={gallery.slug} label={gallery.label} slides={slides} />;
 }

@@ -1,52 +1,87 @@
+/* =========================================================
+   Jack Clauss — site styles
+   Desktop: sidebar on the left, one image centred.
+   Phone (≤ 720px): name + menu button on top, image fills the width.
+   ========================================================= */
+
 :root {
-  --sidebar-w: 220px;
-  --pad: 100px;
-  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+    sans-serif;
   --fs: 13px;
   --lh: 1.35;
+  --ink: #111;
+  --muted: #8a8a8a;
+  --accent: #d00;
+  --menu-bg: #555;
 
-    /* must match your .frame height */
-    --frame-h: min(520px, 62vh);
+  --vh: 100vh;
+  --sidebar-w: 220px;
+  --pad: 100px;
+  --header-h: 0px;
 
-    /* stage height (your stage uses this) */
-    --stage-h: calc(100vh - (2 * var(--pad)));
-  
-    /* how far the centered frame “floats” above the bottom */
-    --center-gap: max(0px, calc((var(--stage-h) - var(--frame-h)) / 2));
+  /* The largest an image may be drawn */
+  --max-w: min(820px, calc(100vw - var(--sidebar-w) - 2 * var(--pad)));
+  --max-h: min(520px, calc(var(--vh) * 0.62));
 }
 
-* { box-sizing: border-box; }
-html, body { height: 100%; }
+/* Phones: 100svh ignores the browser bars that come and go */
+@supports (height: 100svh) {
+  :root {
+    --vh: 100svh;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
   font-family: var(--font);
   font-size: var(--fs);
   line-height: var(--lh);
-  color: #111;
+  color: var(--ink);
   background: #fff;
+  -webkit-text-size-adjust: 100%;
 }
 
-a { color: inherit; text-decoration: none; }
-a:hover { text-decoration: none; }
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Layout ---------- */
 
 .shell {
-  min-height: 100vh;
+  min-height: var(--vh);
   display: flex;
 }
 
-.sidebar {
-  width: var(--sidebar-w);
+.main {
+  flex: 1;
+  min-width: 0;
   padding: var(--pad);
-  padding-top: calc(var(--pad) + 18px);  /* pushes it down a bit */
   display: flex;
-  flex-direction: column;
-  gap: 10px; /* tighter */
-  
-  min-height: 100vh; 
+}
 
+/* ---------- Desktop sidebar ---------- */
+
+.sidebar {
+  flex: none;
+  width: var(--sidebar-w);
+  height: var(--vh);
+  padding: var(--pad);
+  padding-top: calc(var(--pad) + 18px);
   position: sticky;
   top: 0;
-  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .brandLink {
@@ -57,409 +92,343 @@ a:hover { text-decoration: none; }
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 0px; /* tighter links */
 }
-
 
 .navLink {
   display: inline-block;
   width: fit-content;
 }
-.navLink:hover {
-  color: #d00;
-}
 
-.navLink.active {
-  text-decoration: none;
+.navLink:hover {
+  color: var(--accent);
 }
 
 .sidebarFooter {
   margin-top: auto;
 }
 
-.main {
-  flex: 1;
-  padding: var(--pad);
-  display: flex;
-}
+/* ---------- Image pages (home + galleries) ---------- */
 
-.stage {
+.viewer {
   width: 100%;
-  min-height: calc(100vh - (2 * var(--pad)));
+  min-height: calc(var(--vh) - 2 * var(--pad));
   display: flex;
   align-items: center;
   justify-content: center;
-
 }
 
+/* Nudged left by half the sidebar so the image feels centred on the whole window */
 .hero,
-.frame {
+.slide {
   transform: translateX(calc(var(--sidebar-w) / -2));
 }
-/* Homepage image box */
-/* Nudge homepage image slightly left to feel optically centered */
+
 .hero {
   position: relative;
-  width: min(820px, 92vw);
-  height: min(520px, 62vh);
+  width: var(--max-w);
+  height: var(--max-h);
 }
 
-/* Gallery */
-.viewer {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
-
-.img {
+.heroImg {
   object-fit: contain;
-  -webkit-user-drag: none;
-  user-select: none;
 }
 
-.frame {
+/* The figure is exactly the size of the drawn image (--ratio = width / height). */
+.slide {
   position: relative;
-  width: min(820px, 92vw);
-  height: min(520px, 62vh);
-  user-select: none;
-  --img-left: 0px;
-  --img-top: 0px;
-  --img-w: 100%;
-  --img-h: 100%;
-  --img-w-half: 50%;
+  margin: 0;
+  width: min(var(--max-w), calc(var(--max-h) * var(--ratio, 1)));
 }
 
-.img {
+.slideImg {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  height: auto;
+}
+
+.heroImg,
+.slideImg {
   -webkit-user-drag: none;
   user-select: none;
-  pointer-events: none; 
+  -webkit-touch-callout: none;
+  pointer-events: none;
 }
 
+/* Left half = previous, right half = next */
 .hotzone {
   position: absolute;
-  top: var(--img-top);
-  height: var(--img-h);
-  width: var(--img-w-half);
-  background: transparent;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  margin: 0;
   padding: 0;
-  z-index: 20;
-  pointer-events: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   appearance: none;
   -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
   outline: none;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
+  z-index: 2;
 }
 
-.img {
-  position: relative;
-  z-index: 1;
+.hotzone:focus-visible {
+  outline: 1px dotted var(--muted);
+  outline-offset: -1px;
 }
 
 .hotzone.left {
-  left: var(--img-left);
+  left: 0;
   cursor: url("/cursor-left.svg") 4 9, w-resize;
 }
 
 .hotzone.right {
-  left: calc(var(--img-left) + var(--img-w-half));
+  right: 0;
   cursor: url("/cursor-right.svg") 14 9, e-resize;
 }
 
-/* Empty state */
-.empty {
-  width: min(820px, 92vw);
+/* Caption + counter hang just below the image without moving it */
+.caption {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
 }
 
-.emptyTitle {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 10px;
+.captionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.emptyText {
-  margin: 0;
-  opacity: 0.75;
+.captionDetails {
+  color: var(--muted);
 }
 
-/* Info */
-.info {
-  width: min(520px, 92vw);
-}
-.infoTitle {
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0 0 16px 0;
-}
-.infoText { margin: 0 0 10px 0; }
-.infoLink { text-decoration: underline; }
-
-/* Mobile */
-@media (max-width: 760px) {
-  :root { --sidebar-w: 160px; --pad: 18px; }
+.counter {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.infoLink {
-  text-decoration: none;
-}
-
-@media (max-width: 760px) {
-  :root { --sidebar-w: 160px; --pad: 18px; }
-}
-
-/* Mobile menu default: OFF on desktop */
-.mobileMenu {
+/* Phone-only long scroll of every image in a series (hidden on desktop) */
+.stack {
   display: none;
 }
 
-/* Hide sidebar on mobile, show mobile menu */
-@media (max-width: 768px) {
-  .sidebar {
-    display: none !important;
-  }
-
-  .mobileMenu {
-    display: block;
-  }
-
-  /* Give your page content breathing room below the header */
-  .main {
-    padding-top: 10px;
-  }
-}
-
-/* Top bar */
-.mobileHeader {
-  position: sticky;
-  top: 0;
-  z-index: 5000;
-  background: #fff;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  padding: 18px 18px 10px;
-}
-
-.mobileBrand {
-  letter-spacing: 0.18em;
-  font-size: 14px;
-  color: #111;
-}
-
-/* Burger: TOP RIGHT */
-.burger {
-  width: 36px;
-  height: 28px;
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-
-  background: transparent;
-  border: 0;
-  padding: 0;
-
-  cursor: pointer;
-}
-
-.burgerLine {
+.stackImg {
   display: block;
-  width: 28px;
-  height: 2px;
-  background: #111;
-  border-radius: 2px;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
-/* Dropdown panel (pushes content down) */
-.mobileDropdown {
-  max-height: 0;
-  overflow: hidden;
+/* ---------- Contact ---------- */
 
-  background: #555;           /* gray panel like Matthew */
-  transition: max-height 280ms ease;
+.info {
+  width: min(520px, 100%);
 }
 
-.mobileDropdown.open {
-  max-height: 70vh;           /* adjust taller/shorter */
+.infoTitle {
+  font-size: var(--fs);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 16px;
 }
 
-.mobileDropdownInner {
-  height: 70vh;               /* match the open height */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;    /* equidistant feel */
-  align-items: center;
-  gap: 34px;                  /* spacing between items */
-
-  padding: 28px 16px;
+.infoText {
+  margin: 0 0 10px;
 }
 
-.mobileLink {
-  text-decoration: none;
-  color: rgba(255,255,255,0.55);
-  font-size: 34px;
-  line-height: 1;
-  letter-spacing: 0.01em;
+.infoEmail {
+  margin-top: 40px;
 }
 
-.mobileLink.active {
-  color: rgba(255,255,255,0.95);
+.infoLink:hover {
+  color: var(--accent);
 }
 
+/* ---------- Phone header + menu (hidden on desktop) ---------- */
 
-
-/* Hide hamburger on desktop, hide sidebar on mobile */
-@media (min-width: 721px) {
-  .hamburger,
-  .mobileMenuOverlay {
-    display: none;
-  }
+.mobileHeader {
+  display: none;
 }
 
-@media (max-width: 720px) {
-  .sidebar {
-    display: none;
-  }
-
-  /* If you have sidebar compensation transforms, kill them on mobile */
-  .stage {
-    transform: none !important;
-  }
-}
-
-/* --- Mobile: remove sidebar offset + keep image truly centered --- */
-@media (max-width: 720px) {
-  /* If your shell is a grid with a sidebar column, collapse it */
-  .shell {
-    grid-template-columns: 1fr !important; /* kills the left reserved column */
-  }
-
-  /* If main had left padding/margin for the sidebar, remove it */
-  .main {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-  }
-@media (max-width:720px) {
-  .main {padding-left: 0 !important; }
-}
-  /* Kill any desktop optical-centering offset */
-  .stage {
-    transform: none !important;
-    width: 100%;
-    justify-content: center;
-    padding: 18px 12px; /* optional: gives breathing room */
-  }
-
-  /* Force the image box itself to center */
-  .frame {
-    margin: 0 auto !important;
-    width: min(92vw, 520px) !important;
-  }
-}
-
-
-/* =========================
-   HARD MOBILE/DESKTOP SPLIT
-   ========================= */
-
-/* Default: hide only the burger button on desktop */
-.burger {
-  display: none !important;
-}
-
-/* Mobile only */
-@media (max-width: 720px) {
-  .burger {
-    display: flex !important;
-  }
-  .sidebar {
-    display: none !important;
-  }
-}
-
-
-/* Default: sidebar ON on desktop */
-.sidebar {
-  display: flex;
-}
-
-/* Mobile only */
-@media (max-width: 720px) {
-  /* hide desktop sidebar */
-  .sidebar {
-    display: none !important;
-  }
-
-  /* show hamburger */
-  .burger {
-    display: flex !important;
-  }
-
-  /* overlays can display when open (your component mounts them) */
-}
-@media (max-width: 720px) {
-  /* kill sidebar math on mobile */
+/* Medium windows: less empty margin, and no left nudge (it would crowd the sidebar) */
+@media (max-width: 1100px) {
   :root {
-    --sidebar-w: 0px !important;
+    --pad: 48px;
   }
 
-  /* if your shell is flex, don't reserve left column space */
-  .shell {
-    display: block !important;
-  }
-
-  /* remove any desktop left spacing */
-  .main {
-    margin-left: 0 !important;
-    padding-left: var(--pad) !important;
-    width: 100% !important;
-    display: block !important;
-  }
-
-  /* if you used a desktop transform to “optically center” past the sidebar */
-  .stage {
-    transform: none !important;
-    width: 100% !important;
-    justify-content: center !important;
-  }
-
-  /* center frames explicitly */
   .hero,
-  .frame {
-    margin: 0 auto !important;
-    left: auto !important;
-    right: auto !important;
-  }
-
-  /* CRITICAL: if you have click zones that start at var(--sidebar-w), undo it */
-  .clickZone.left {
-    left: 0 !important;
-  }
-
-  .clickZone.right {
-    right: 0 !important;
+  .slide {
+    transform: none;
   }
 }
 
 @media (max-width: 720px) {
-  /* space under the burger so images never overlap */
-  .main {
-    padding-top: 56px !important; /* adjust 48–70px to taste */
+  :root {
+    --sidebar-w: 0px;
+    --pad: 16px;
+    --header-h: 56px;
+    --max-w: calc(100vw - 2 * var(--pad));
+    /* leave room for the header above and the caption below */
+    --max-h: calc(var(--vh) - var(--header-h) - 120px);
   }
 
-  /* if your stage is the main centering wrapper, you can use this instead/too */
-  .stage {
-    padding-top: 20px !important;
+  .sidebar {
+    display: none;
+  }
+
+  .shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .main {
+    display: block;
+    padding: 0 var(--pad);
+  }
+
+  .viewer {
+    min-height: calc(var(--vh) - var(--header-h));
+    padding-bottom: 48px; /* caption space, so the image sits slightly above centre */
+  }
+
+  .hero {
+    height: min(var(--max-w), var(--max-h));
+  }
+
+  /* Galleries: swap the one-at-a-time viewer for the long scroll */
+  .deskViewer {
+    display: none;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 8px 0 64px;
+  }
+
+  .info {
+    padding: 24px 0 48px;
+  }
+
+  .mobileHeader {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .mobileBar {
+    height: var(--header-h);
+    padding: 0 var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    color: var(--ink);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .mobileHeader.isOpen .mobileBar {
+    background: var(--menu-bg);
+    color: #fff;
+  }
+
+  /* 44px tap target, three thin lines that turn into an X */
+  .burger {
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .burgerLine {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 200ms ease, opacity 200ms ease;
+  }
+
+  .isOpen .burgerLine:nth-child(1) {
+    transform: translateY(6.5px) rotate(45deg);
+  }
+
+  .isOpen .burgerLine:nth-child(2) {
+    opacity: 0;
+  }
+
+  .isOpen .burgerLine:nth-child(3) {
+    transform: translateY(-6.5px) rotate(-45deg);
+  }
+
+  /* Full-screen grey menu; centres the links, scrolls if there are ever too many */
+  .mobileMenu {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--menu-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 3.6vh, 30px);
+    padding: 24px var(--pad) calc(48px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobileMenu[hidden] {
+    display: none;
+  }
+
+  .mobileMenu > :first-child {
+    margin-top: auto;
+  }
+
+  .mobileMenu > :last-child {
+    margin-bottom: auto;
+  }
+
+  .mobileLink {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: clamp(26px, 8.5vw, 34px);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    text-align: center;
+  }
+
+  .mobileLink.active {
+    color: rgba(255, 255, 255, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileBar,
+  .burgerLine {
+    transition: none;
   }
 }
