@@ -11,7 +11,7 @@ export const WIDTHS = [800, 1200, 1800, 2400];
 // quality high enough to keep it, hides those steps. Bump VERSION to remake every copy.
 const GRAIN = 1.3;
 const QUALITY = 94;
-const VERSION = "grain-1.3-q94-colour";
+const VERSION = "grain-1.3-q94";
 const root = path.resolve("public");
 const outRoot = path.join(root, "sized");
 const sources = [];
@@ -83,17 +83,9 @@ for (const src of sources) {
     const grain = grainField(info.width, info.height);
     const C = info.channels;
     const out8 = Buffer.allocUnsafe(px.length);
-    // Each colour gets grain in proportion to its own strength, so a deep red stays clean red
-    // instead of picking up grey speckle in its empty green and blue.
-    for (let p = 0, i = 0; i < px.length; p++, i += C) {
-      let mx = 0;
-      for (let c = 0; c < C; c++) if (px[i + c] > mx) mx = px[i + c];
-      const m = mx / 257 + 4;
-      for (let c = 0; c < C; c++) {
-        const lv = px[i + c] / 257;
-        const v = Math.round(lv + (grain[p] * (lv + 4)) / m);
-        out8[i + c] = v < 0 ? 0 : v > 255 ? 255 : v;
-      }
+    for (let i = 0; i < px.length; i++) {
+      const v = Math.round(px[i] / 257 + grain[(i / C) | 0]);
+      out8[i] = v < 0 ? 0 : v > 255 ? 255 : v;
     }
     await sharp(out8, { raw: { width: info.width, height: info.height, channels: C } })
       .jpeg({ quality: QUALITY, chromaSubsampling: "4:4:4" })
