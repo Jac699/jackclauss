@@ -81,6 +81,7 @@ export const galleries: Gallery[] = [
         year: "2022",
         details: "Oil, burlap and trash on canvas, 30 × 44 in.",
       },
+      { src: "/work/work-3/06.jpg", year: "2022", details: "Ink on newsprint, 18 × 24 in." },
       { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
       { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
     ],
