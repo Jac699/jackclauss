@@ -3,10 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/make-sizes.mjs",
-    "dev": "next dev",
-    "prebuild": "node scripts/make-sizes.mjs",
-    "build": "next build",
+    "dev": "node scripts/make-sizes.mjs && next dev",
+    "build": "node scripts/make-sizes.mjs && next build",
     "start": "next start",
     "lint": "eslint"
   },
