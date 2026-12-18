@@ -71,9 +71,9 @@ export const galleries: Gallery[] = [
       { src: "/work/work-3/01.jpg", details: "Charcoal on paper, 18 × 25 in." },
       { src: "/work/work-3/02.jpg", details: "Charcoal on paper, 18 × 25 in." },
       { src: "/work/work-3/03.jpg", details: "Charcoal on paper, 18 × 25 in." },
-      { src: "/work/work-3/04.jpg", details: "Oil, burlap and trash on canvas, 30 × 44 in." },
-      { src: "/work/work-3/07.jpg", details: "Pencil on newsprint" },
-      { src: "/work/work-3/09.jpg", details: "Pencil on newsprint" },
+      { src: "/work/work-3/04.jpg", year: "2022", details: "Oil, burlap and trash on canvas, 30 × 44 in." },
+      { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on newsprint" },
+      { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on newsprint" },
     ],
   },
 ];

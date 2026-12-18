@@ -18,6 +18,14 @@ type Props = {
   slides: Slide[];
 };
 
+// "Title, 2023, charcoal on paper, 18 × 25 in." — whichever parts exist, on one line.
+function captionLine(s: Slide): string {
+  const head = [s.title, s.year].filter(Boolean).join(", ");
+  if (!s.details) return head;
+  if (!head) return s.details;
+  return `${head}, ${s.details.charAt(0).toLowerCase()}${s.details.slice(1)}`;
+}
+
 // Phones get a full-width image; desktop never shows it wider than 820px.
 const SIZES = "(max-width: 720px) 100vw, 820px";
 const QUALITY = 80;
@@ -45,7 +53,7 @@ function PhoneStack({ label, note, slides }: Props) {
     <section className="stack" aria-label={label}>
       {note && <p className="stackNote">{note}</p>}
       {slides.map((s, i) => {
-        const text = [[s.title, s.year].filter(Boolean).join(", "), s.details].filter(Boolean);
+        const text = captionLine(s);
         return (
           <figure key={s.src} className="stackItem">
             <Image
@@ -60,7 +68,7 @@ function PhoneStack({ label, note, slides }: Props) {
               className="stackImg"
               draggable={false}
             />
-            {text.length > 0 && <figcaption className="stackCaption">{text.join(". ")}</figcaption>}
+            {text && <figcaption className="stackCaption">{text}</figcaption>}
           </figure>
         );
       })}
@@ -146,7 +154,7 @@ function DesktopViewer({ label, note, slides }: Props) {
 
   if (!slide) return null;
 
-  const caption = [slide.title, slide.year].filter(Boolean).join(", ");
+  const caption = captionLine(slide) || note;
   const alt = slide.title || `${label}, image ${index + 1} of ${total}`;
 
   return (
@@ -181,9 +189,7 @@ function DesktopViewer({ label, note, slides }: Props) {
 
         <figcaption className="caption" aria-live="polite">
           <span className="captionText">
-            {caption && <span className="captionTitle">{caption}</span>}
-            {slide.details && <span className="captionDetails">{slide.details}</span>}
-            {!caption && !slide.details && note && <span className="captionDetails">{note}</span>}
+            {caption && <span className="captionDetails">{caption}</span>}
           </span>
           {canNav && (
             <span className="counter">
