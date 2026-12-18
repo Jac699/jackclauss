@@ -25,12 +25,54 @@ export type Gallery = {
   slug: string; // the web address: /work/<slug>
   label: string; // what shows in the menu
   note?: string; // optional line about the whole series (medium, paper, size…)
+  scroll?: boolean; // true = one long scroll on desktop too (used for the film)
+  intro?: {
+    meta?: string; // e.g. "2026, 35mm, 12 min."
+    text?: string[]; // paragraphs
+    request?: boolean; // adds "Screening link available on request" + email
+  };
   images: (string | Artwork)[];
 };
+
+export const email = "jac699@cornell.edu";
 
 export const siteName = "Jack Clauss";
 
 export const galleries: Gallery[] = [
+  {
+    slug: "donut-of-the-heart",
+    label: "Donut of the Heart",
+    scroll: true,
+    intro: {
+      meta: "Short film, 35mm",
+      request: true,
+    },
+    images: [
+      "/work/donut-of-the-heart/01.jpg",
+      "/work/donut-of-the-heart/02.jpg",
+      "/work/donut-of-the-heart/03.jpg",
+      "/work/donut-of-the-heart/04.jpg",
+      "/work/donut-of-the-heart/05.jpg",
+      "/work/donut-of-the-heart/06.jpg",
+      "/work/donut-of-the-heart/07.jpg",
+      "/work/donut-of-the-heart/08.jpg",
+      "/work/donut-of-the-heart/09.jpg",
+      "/work/donut-of-the-heart/10.jpg",
+      "/work/donut-of-the-heart/11.jpg",
+      "/work/donut-of-the-heart/12.jpg",
+      "/work/donut-of-the-heart/13.jpg",
+      "/work/donut-of-the-heart/14.jpg",
+      "/work/donut-of-the-heart/15.jpg",
+      "/work/donut-of-the-heart/16.jpg",
+      "/work/donut-of-the-heart/17.jpg",
+      "/work/donut-of-the-heart/18.jpg",
+      "/work/donut-of-the-heart/19.jpg",
+      "/work/donut-of-the-heart/20.jpg",
+      "/work/donut-of-the-heart/21.jpg",
+      "/work/donut-of-the-heart/22.jpg",
+      "/work/donut-of-the-heart/23.jpg",
+    ],
+  },
   {
     slug: "work-1",
     label: "Whole",

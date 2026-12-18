@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { getImageProps } from "next/image";
+import { email, type Gallery } from "@/lib/galleries";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 export type Slide = {
@@ -16,6 +17,8 @@ export type Slide = {
 type Props = {
   label: string;
   note?: string; // one line about the whole series
+  intro?: Gallery["intro"];
+  scroll?: boolean; // long scroll on desktop too
   slides: Slide[];
 };
 
@@ -56,18 +59,42 @@ const DESKTOP = "(min-width: 721px)";
     swipe, or use the arrow keys.
   Images are lazy-loaded, so the hidden layout never downloads anything.
 */
-export default function GalleryViewer({ label, note, slides }: Props) {
+export default function GalleryViewer(props: Props) {
+  if (props.scroll) return <PhoneStack {...props} />;
   return (
     <>
-      <PhoneStack label={label} note={note} slides={slides} />
-      <DesktopViewer label={label} note={note} slides={slides} />
+      <PhoneStack {...props} />
+      <DesktopViewer {...props} />
     </>
   );
 }
 
-function PhoneStack({ label, note, slides }: Props) {
+function Intro({ label, intro }: { label: string; intro: NonNullable<Props["intro"]> }) {
   return (
-    <section className="stack" aria-label={label}>
+    <header className="intro">
+      <h1 className="introTitle">{label}</h1>
+      {intro.meta && <p className="introMeta">{intro.meta}</p>}
+      {intro.text?.map((t, i) => (
+        <p key={i} className="introText">
+          {t}
+        </p>
+      ))}
+      {intro.request && (
+        <p className="introText introRequest">
+          Screening link available on request:{" "}
+          <a className="infoLink" href={`mailto:${email}?subject=${encodeURIComponent(label)}`}>
+            {email}
+          </a>
+        </p>
+      )}
+    </header>
+  );
+}
+
+function PhoneStack({ label, note, intro, scroll, slides }: Props) {
+  return (
+    <section className={`stack${scroll ? " stackAlways" : ""}`} aria-label={label}>
+      {intro && <Intro label={label} intro={intro} />}
       {note && <p className="stackNote">{note}</p>}
       {slides.map((s, i) => {
         return (

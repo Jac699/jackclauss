@@ -97,6 +97,7 @@ a {
 .navLink {
   display: inline-block;
   width: fit-content;
+  white-space: nowrap; /* long titles run into the empty margin instead of wrapping */
 }
 
 .navLink:hover {
@@ -231,6 +232,42 @@ a {
   color: var(--muted);
 }
 
+/* Galleries that scroll on desktop too (the film) */
+.stackAlways {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: var(--max-w);
+  margin: 0 auto;
+  padding-bottom: 96px;
+  transform: translateX(calc(var(--sidebar-w) / -2));
+}
+
+.intro {
+  max-width: 520px;
+}
+
+.introTitle {
+  font-size: var(--fs);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.introMeta {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.introText {
+  margin: 0 0 10px;
+}
+
+.introRequest {
+  margin-top: 16px;
+}
+
 .stackItem {
   margin: 0;
 }
@@ -294,7 +331,8 @@ a {
   }
 
   .hero,
-  .slide {
+  .slide,
+  .stackAlways {
     transform: none;
   }
 }
@@ -330,6 +368,17 @@ a {
 
   .hero {
     height: min(var(--max-w), var(--max-h));
+  }
+
+  .stackAlways {
+    width: auto;
+    transform: none;
+    gap: 40px;
+    padding-bottom: 64px;
+  }
+
+  .intro {
+    padding-top: 16px;
   }
 
   /* Galleries: swap the one-at-a-time viewer for the long scroll */
