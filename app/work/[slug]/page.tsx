@@ -39,5 +39,5 @@ export default async function WorkPage({ params }: { params: Params }) {
     }),
   );
 
-  return <GalleryViewer key={gallery.slug} label={gallery.label} slides={slides} />;
+  return <GalleryViewer key={gallery.slug} label={gallery.label} note={gallery.note} slides={slides} />;
 }

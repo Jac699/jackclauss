@@ -8,6 +8,8 @@
   3. An image can be just its path, or an object with a caption:
        { src: "/work/work-5/01.jpg", title: "Untitled", year: "2026", details: "Charcoal on paper, 50 × 70 cm" }
      Anything you leave out simply isn't shown.
+  4. A series can also have one `note` (medium, paper, size) that applies to every image;
+     it shows once at the top on phones and under each image on desktop.
 */
 
 export type Artwork = {
@@ -20,6 +22,7 @@ export type Artwork = {
 export type Gallery = {
   slug: string; // the web address: /work/<slug>
   label: string; // what shows in the menu
+  note?: string; // optional line about the whole series (medium, paper, size…)
   images: (string | Artwork)[];
 };
 
@@ -30,47 +33,40 @@ export const galleries: Gallery[] = [
     slug: "work-1",
     label: "Whole",
     images: [
-      "/work/work-1/01.jpg",
-      "/work/work-1/02.jpg",
-      "/work/work-1/03.jpg",
-      "/work/work-1/04.jpg",
       "/work/work-1/05.jpg",
       "/work/work-1/06.jpg",
+      "/work/work-1/03.jpg",
       "/work/work-1/07.jpg",
-      "/work/work-1/08.jpg",
       "/work/work-1/09.jpg",
+      "/work/work-1/04.jpg",
+      "/work/work-1/02.jpg",
       "/work/work-1/10.jpg",
       "/work/work-1/11.jpg",
+      "/work/work-1/01.jpg",
     ],
   },
   {
     slug: "work-2",
     label: "Figure",
+    note: "Photogravures on two sheets of BFK Rives, 30 × 44 in. each",
     images: [
-      "/work/work-2/01.jpg",
-      "/work/work-2/02.jpg",
-      "/work/work-2/03.jpg",
-      "/work/work-2/04.jpg",
       "/work/work-2/05.jpg",
-      "/work/work-2/06.jpg",
-      "/work/work-2/07.jpg",
+      "/work/work-2/04.jpg",
+      "/work/work-2/02.jpg",
+      "/work/work-2/01.jpg",
       "/work/work-2/08.jpg",
     ],
   },
   {
     slug: "work-3",
-    label: "Either/Or",
+    label: "Drawing",
     images: [
-      "/work/work-3/01.jpg",
-      "/work/work-3/02.jpg",
-      "/work/work-3/03.jpg",
-      "/work/work-3/04.jpg",
-      "/work/work-3/05.jpg",
-      "/work/work-3/06.jpg",
-      "/work/work-3/07.jpg",
-      "/work/work-3/08.jpg",
-      "/work/work-3/09.jpg",
-      "/work/work-3/10.jpg",
+      { src: "/work/work-3/01.jpg", details: "Charcoal on paper, 18 × 25 in." },
+      { src: "/work/work-3/02.jpg", details: "Charcoal on paper, 18 × 25 in." },
+      { src: "/work/work-3/03.jpg", details: "Charcoal on paper, 18 × 25 in." },
+      { src: "/work/work-3/04.jpg", details: "Oil, burlap and trash on canvas, 30 × 44 in." },
+      { src: "/work/work-3/07.jpg", details: "Pencil on newsprint" },
+      { src: "/work/work-3/09.jpg", details: "Pencil on newsprint" },
     ],
   },
   {

@@ -222,6 +222,20 @@ a {
   display: none;
 }
 
+.stackNote {
+  margin: 0;
+  color: var(--muted);
+}
+
+.stackItem {
+  margin: 0;
+}
+
+.stackCaption {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
 .stackImg {
   display: block;
   width: 100%;
@@ -317,6 +331,10 @@ a {
     flex-direction: column;
     gap: 40px;
     padding: 8px 0 64px;
+  }
+
+  .stack > .stackNote {
+    margin-bottom: -28px; /* sits close above the first image */
   }
 
   .info {

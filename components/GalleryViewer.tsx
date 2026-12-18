@@ -14,6 +14,7 @@ export type Slide = {
 
 type Props = {
   label: string;
+  note?: string; // one line about the whole series
   slides: Slide[];
 };
 
@@ -30,38 +31,44 @@ const DESKTOP = "(min-width: 721px)";
     swipe, or use the arrow keys.
   Images are lazy-loaded, so the hidden layout never downloads anything.
 */
-export default function GalleryViewer({ label, slides }: Props) {
+export default function GalleryViewer({ label, note, slides }: Props) {
   return (
     <>
-      <PhoneStack label={label} slides={slides} />
-      <DesktopViewer label={label} slides={slides} />
+      <PhoneStack label={label} note={note} slides={slides} />
+      <DesktopViewer label={label} note={note} slides={slides} />
     </>
   );
 }
 
-function PhoneStack({ label, slides }: Props) {
+function PhoneStack({ label, note, slides }: Props) {
   return (
     <section className="stack" aria-label={label}>
-      {slides.map((s, i) => (
-        <Image
-          key={s.src}
-          src={s.src}
-          alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
-          width={s.width}
-          height={s.height}
-          sizes={SIZES}
-          quality={QUALITY}
-          loading="lazy"
-          fetchPriority={i === 0 ? "high" : undefined}
-          className="stackImg"
-          draggable={false}
-        />
-      ))}
+      {note && <p className="stackNote">{note}</p>}
+      {slides.map((s, i) => {
+        const text = [[s.title, s.year].filter(Boolean).join(", "), s.details].filter(Boolean);
+        return (
+          <figure key={s.src} className="stackItem">
+            <Image
+              src={s.src}
+              alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
+              width={s.width}
+              height={s.height}
+              sizes={SIZES}
+              quality={QUALITY}
+              loading="lazy"
+              fetchPriority={i === 0 ? "high" : undefined}
+              className="stackImg"
+              draggable={false}
+            />
+            {text.length > 0 && <figcaption className="stackCaption">{text.join(". ")}</figcaption>}
+          </figure>
+        );
+      })}
     </section>
   );
 }
 
-function DesktopViewer({ label, slides }: Props) {
+function DesktopViewer({ label, note, slides }: Props) {
   const [index, setIndex] = useState(0);
   const total = slides.length;
   const slide = slides[index];
@@ -176,6 +183,7 @@ function DesktopViewer({ label, slides }: Props) {
           <span className="captionText">
             {caption && <span className="captionTitle">{caption}</span>}
             {slide.details && <span className="captionDetails">{slide.details}</span>}
+            {!caption && !slide.details && note && <span className="captionDetails">{note}</span>}
           </span>
           {canNav && (
             <span className="counter">
