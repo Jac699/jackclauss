@@ -73,7 +73,7 @@ export const galleries: Gallery[] = [
       { row: ["/work/donut-of-the-heart/still-15.jpg", "/work/donut-of-the-heart/still-16.jpg"] },
       "/work/donut-of-the-heart/still-17.jpg",
       "/work/donut-of-the-heart/still-18.jpg",
-      "/work/donut-of-the-heart/still-19.jpg",
+      "/work/donut-of-the-heart/still-19-bw.jpg",
       "/work/donut-of-the-heart/still-20.jpg",
       "/work/donut-of-the-heart/still-21.jpg",
       "/work/donut-of-the-heart/still-22.jpg",
