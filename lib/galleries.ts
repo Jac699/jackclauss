@@ -95,7 +95,7 @@ export const galleries: Gallery[] = [
       "/work/donut-of-the-heart/still-23.jpg",
       {
         section:
-          "Installation at Rue Antoine in Montmartre, Paris, 2026, in *Invitation to Love*, a show that turned the gallery into David Lynch's Red Room. Prints shown with film props and other related objects.",
+          "Installation at Rue Antoine in Montmartre, Paris. 2026. Space after Lynch's red room in *Invitation to Love* gallery series. Prints shown with film props and other related objects.",
       },
       "/work/donut-of-the-heart/install-01.jpg",
       "/work/donut-of-the-heart/install-02.jpg",
