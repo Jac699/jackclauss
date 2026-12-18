@@ -10,6 +10,7 @@ export type Slide = {
   title?: string;
   year?: string;
   details?: string;
+  scale?: number;
 };
 
 type Props = {
@@ -18,12 +19,28 @@ type Props = {
   slides: Slide[];
 };
 
-// "Title, 2023, charcoal on paper, 18 × 25 in." — whichever parts exist, on one line.
-function captionLine(s: Slide): string {
-  const head = [s.title, s.year].filter(Boolean).join(", ");
-  if (!s.details) return head;
-  if (!head) return s.details;
-  return `${head}, ${s.details.charAt(0).toLowerCase()}${s.details.slice(1)}`;
+// "Title, 2023, charcoal on paper, 18 × 24 in." — whichever parts exist, on one line,
+// with the title in italics.
+function Caption({ s }: { s: Slide }) {
+  const lead = Boolean(s.title || s.year);
+  const details = s.details && lead ? s.details.charAt(0).toLowerCase() + s.details.slice(1) : s.details;
+  const rest = [s.year, details].filter(Boolean).join(", ");
+  return (
+    <>
+      {s.title && <em>{s.title}</em>}
+      {s.title && rest && ", "}
+      {rest}
+    </>
+  );
+}
+
+function hasCaption(s: Slide) {
+  return Boolean(s.title || s.year || s.details);
+}
+
+// --ratio sizes the image's space; --scale (if any) shrinks the image inside that space.
+function frameStyle(s: Slide): CSSProperties {
+  return { "--ratio": s.width / s.height, "--scale": s.scale ?? 1 } as CSSProperties;
 }
 
 // Phones get a full-width image; desktop never shows it wider than 820px.
@@ -53,22 +70,27 @@ function PhoneStack({ label, note, slides }: Props) {
     <section className="stack" aria-label={label}>
       {note && <p className="stackNote">{note}</p>}
       {slides.map((s, i) => {
-        const text = captionLine(s);
         return (
           <figure key={s.src} className="stackItem">
-            <Image
-              src={s.src}
-              alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
-              width={s.width}
-              height={s.height}
-              sizes={SIZES}
-              quality={QUALITY}
-              loading="lazy"
-              fetchPriority={i === 0 ? "high" : undefined}
-              className="stackImg"
-              draggable={false}
-            />
-            {text && <figcaption className="stackCaption">{text}</figcaption>}
+            <div className="stackFrame" style={frameStyle(s)}>
+              <Image
+                src={s.src}
+                alt={s.title || `${label}, image ${i + 1} of ${slides.length}`}
+                width={s.width}
+                height={s.height}
+                sizes={SIZES}
+                quality={QUALITY}
+                loading="lazy"
+                fetchPriority={i === 0 ? "high" : undefined}
+                className="stackImg"
+                draggable={false}
+              />
+            </div>
+            {hasCaption(s) && (
+              <figcaption className="stackCaption">
+                <Caption s={s} />
+              </figcaption>
+            )}
           </figure>
         );
       })}
@@ -154,14 +176,13 @@ function DesktopViewer({ label, note, slides }: Props) {
 
   if (!slide) return null;
 
-  const caption = captionLine(slide) || note;
   const alt = slide.title || `${label}, image ${index + 1} of ${total}`;
 
   return (
     <section className="viewer deskViewer" aria-label={label}>
       <figure
         className="slide"
-        style={{ "--ratio": slide.width / slide.height } as CSSProperties}
+        style={frameStyle(slide)}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -189,7 +210,13 @@ function DesktopViewer({ label, note, slides }: Props) {
 
         <figcaption className="caption" aria-live="polite">
           <span className="captionText">
-            {caption && <span className="captionDetails">{caption}</span>}
+            {hasCaption(slide) ? (
+              <span className="captionDetails">
+                <Caption s={slide} />
+              </span>
+            ) : (
+              note && <span className="captionDetails">{note}</span>
+            )}
           </span>
           {canNav && (
             <span className="counter">

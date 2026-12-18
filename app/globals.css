@@ -138,11 +138,15 @@ a {
   position: relative;
   margin: 0;
   width: min(var(--max-w), calc(var(--max-h) * var(--ratio, 1)));
+  aspect-ratio: var(--ratio, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .slideImg {
   display: block;
-  width: 100%;
+  width: calc(100% * var(--scale, 1));
   height: auto;
 }
 
@@ -236,9 +240,16 @@ a {
   color: var(--muted);
 }
 
+.stackFrame {
+  aspect-ratio: var(--ratio, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .stackImg {
   display: block;
-  width: 100%;
+  width: calc(100% * var(--scale, 1));
   height: auto;
   -webkit-user-drag: none;
   user-select: none;

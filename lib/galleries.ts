@@ -8,6 +8,7 @@
   3. An image can be just its path, or an object with a caption:
        { src: "/work/work-5/01.jpg", title: "Untitled", year: "2026", details: "Charcoal on paper, 50 × 70 cm" }
      Anything you leave out simply isn't shown.
+     Add `scale: 0.5` to show an image at half size inside its usual space.
   4. A series can also have one `note` (medium, paper, size) that applies to every image;
      it shows once at the top on phones and under each image on desktop.
 */
@@ -17,6 +18,7 @@ export type Artwork = {
   title?: string;
   year?: string;
   details?: string; // medium, dimensions, etc.
+  scale?: number; // e.g. 0.5 = drawn at half size, keeping the full-size space around it
 };
 
 export type Gallery = {
@@ -34,16 +36,16 @@ export const galleries: Gallery[] = [
     label: "Whole",
     images: [
       "/work/work-1/05.jpg",
-      "/work/work-1/06.jpg",
-      "/work/work-1/03.jpg",
+      { src: "/work/work-1/06.jpg", scale: 0.5 },
+      { src: "/work/work-1/03.jpg", scale: 0.5 },
       "/work/work-1/07.jpg",
       "/work/work-1/09.jpg",
       "/work/work-1/04.jpg",
-      "/work/work-1/02.jpg",
+      { src: "/work/work-1/02.jpg", scale: 0.5 },
       "/work/work-1/10.jpg",
       "/work/work-1/11.jpg",
       "/work/work-1/install-07.jpg",
-      "/work/work-1/install-08.jpg",
+      { src: "/work/work-1/install-08.jpg", scale: 0.5 },
       "/work/work-1/install-06.jpg",
       "/work/work-1/install-05.jpg",
       "/work/work-1/install-09.jpg",
@@ -55,25 +57,32 @@ export const galleries: Gallery[] = [
   {
     slug: "work-2",
     label: "Figure",
-    note: "Photogravures on two sheets of BFK Rives, 30 × 44 in. each",
     images: [
+      {
+        src: "/work/work-2/08.jpg",
+        details: "Photogravures on two sheets of BFK Rives, 30 × 44 in. each",
+      },
       "/work/work-2/05.jpg",
       "/work/work-2/04.jpg",
       "/work/work-2/02.jpg",
       "/work/work-2/01.jpg",
-      "/work/work-2/08.jpg",
     ],
   },
   {
     slug: "work-3",
     label: "Drawing",
     images: [
-      { src: "/work/work-3/01.jpg", details: "Charcoal on paper, 18 × 25 in." },
-      { src: "/work/work-3/02.jpg", details: "Charcoal on paper, 18 × 25 in." },
-      { src: "/work/work-3/03.jpg", details: "Charcoal on paper, 18 × 25 in." },
-      { src: "/work/work-3/04.jpg", year: "2022", details: "Oil, burlap and trash on canvas, 30 × 44 in." },
-      { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on newsprint" },
-      { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on newsprint" },
+      { src: "/work/work-3/01.jpg", year: "2023", details: "Charcoal on paper, 18 × 24 in." },
+      { src: "/work/work-3/02.jpg", year: "2023", details: "Charcoal on paper, 18 × 24 in." },
+      { src: "/work/work-3/03.jpg", year: "2023", details: "Charcoal on paper, 18 × 24 in." },
+      {
+        src: "/work/work-3/04.jpg",
+        title: "Inferno",
+        year: "2022",
+        details: "Oil, burlap and trash on canvas, 30 × 44 in.",
+      },
+      { src: "/work/work-3/07.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
+      { src: "/work/work-3/09.jpg", year: "2023", details: "Pencil on newsprint, 18 × 24 in." },
     ],
   },
 ];
