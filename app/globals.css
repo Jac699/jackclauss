@@ -22,8 +22,14 @@
   /* The largest an image may be drawn */
   --max-w: min(820px, calc(100vw - var(--sidebar-w) - 2 * var(--pad)));
   --max-h: min(520px, calc(var(--vh) * 0.62));
-  /* Horizontal images all share one width; this is only a ceiling for very square ones */
-  --land-h: min(660px, calc(var(--vh) * 0.74));
+  /* Bottom corners: image numbers + Contact on the left, the installation note on the right */
+  --corner: 40px;
+  /* Images (and their captions) always stop this far above the bottom of the window,
+     so they never run into the numbers or the note */
+  --foot: 145px;
+  --cap: 32px; /* room under an image for its caption */
+  /* The tallest an image may be; horizontals share one width */
+  --land-h: min(660px, calc(var(--vh) - var(--pad) - var(--foot) - var(--cap)));
 }
 
 /* Phones: 100svh ignores the browser bars that come and go */
@@ -80,6 +86,7 @@ a {
   height: var(--vh);
   padding: var(--pad);
   padding-top: calc(var(--pad) + 18px);
+  padding-bottom: var(--corner);
   position: sticky;
   top: 0;
   display: flex;
@@ -171,6 +178,10 @@ a {
    left 40% ← previous, middle 20% ↑ all images, right 40% → next */
 .deskViewer {
   position: relative;
+  /* the image is centred in the space above the bottom corners */
+  min-height: calc(var(--vh) - var(--pad) - var(--foot));
+  margin-bottom: calc(var(--foot) - var(--pad));
+  padding-bottom: var(--cap);
 }
 
 .zones {
@@ -229,7 +240,7 @@ a {
 .indexRow {
   position: fixed;
   left: var(--pad);
-  bottom: calc(var(--pad) + 28px);
+  bottom: calc(var(--corner) + 28px);
   max-width: 230px;
   display: flex;
   flex-wrap: wrap;
@@ -259,9 +270,9 @@ a {
 /* Section label (e.g. installation views), shown once in the bottom right corner */
 .groupNote {
   position: fixed;
-  right: var(--pad);
-  bottom: var(--pad);
-  max-width: 320px;
+  right: var(--corner);
+  bottom: var(--corner);
+  max-width: 440px;
   margin: 0;
   text-align: right;
   color: var(--muted);
